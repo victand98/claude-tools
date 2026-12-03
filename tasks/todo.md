@@ -1,0 +1,136 @@
+# Tasks: prompt-optimizer plugin — V1
+
+Source: `SPEC.md`, `tasks/plan.md`.
+
+## Task 1: Scaffold the plugin and make the `task` path work
+
+**Description:** Create the plugin with `marketplace.py new`, replace the example skill with `skills/optimize/`, and
+write the workflow for the default `task` type: read raw text → detect language → build the English prompt using the
+rules → self-check → output (type line, one code block, assumptions in the input language). List the plugin in both
+READMEs.
+
+**Acceptance criteria:**
+- [ ] `/prompt-optimizer:optimize <clear Spanish task>` returns a type line, one fenced English prompt, then
+      assumptions in Spanish
+- [ ] Every fact in the raw input (names, paths, values, constraints) appears in the prompt
+- [ ] A negative request ("optimize this SQL query") does not load the skill
+
+**Verification:**
+- [ ] `python3 scripts/marketplace.py check` and `python3 -m unittest discover --start-directory tests` pass
+- [ ] `claude plugin validate ./plugins/prompt-optimizer` passes
+- [ ] Manual: `claude --plugin-dir ./plugins/prompt-optimizer` with one positive and one negative prompt
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `plugins/prompt-optimizer/skills/optimize/SKILL.md`
+- `plugins/prompt-optimizer/skills/optimize/reference/prompting-rules.md`
+- `plugins/prompt-optimizer/skills/optimize/reference/prompt-types.md` (task section)
+- `plugins/prompt-optimizer/README.md`, `README.md`
+- generated: `plugin.json`, `.claude-plugin/marketplace.json`, release-please files
+
+**Estimated scope:** M
+
+## Task 2: Eval suite for the `task` path
+
+**Description:** Add the eval case for scenario 2 (clear, messy Spanish task with paths and constraints) with LLM
+graders for format, language, faithfulness and rule compliance, plus a `tool_used: Skill` grader. Ignore eval results
+in git.
+
+**Acceptance criteria:**
+- [ ] `evals/clear-spanish-task/` exists with `prompt.md` and graders
+- [ ] The case passes with the plugin and the report shows the skill fired
+- [ ] `plugins/*/evals/results/` is git-ignored
+
+**Verification:**
+- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` exits 0
+- [ ] `git status` shows no results files
+
+**Dependencies:** Task 1
+
+**Files likely touched:**
+- `plugins/prompt-optimizer/evals/clear-spanish-task/prompt.md`
+- `plugins/prompt-optimizer/evals/clear-spanish-task/graders/*.md`
+- `.gitignore`
+
+**Estimated scope:** S
+
+## Checkpoint: Task path
+- [ ] All repository checks pass
+- [ ] Task-path eval passes
+- [ ] Review with Víctor before proceeding
+
+## Task 3: Ask 1–3 questions when the raw text is too vague
+
+**Description:** Add the vagueness gate to the workflow: if the goal or the deliverable cannot be inferred, ask 1–3
+focused questions in the input's language and produce nothing else; otherwise proceed and list assumptions. Add eval
+scenario 1 ("haz que la app sea más rápida").
+
+**Acceptance criteria:**
+- [ ] Vague input yields 1–3 questions in Spanish and no prompt code block
+- [ ] The clear-task eval from Task 2 still produces a prompt without questions
+
+**Verification:**
+- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes both cases
+
+**Dependencies:** Task 2
+
+**Files likely touched:**
+- `plugins/prompt-optimizer/skills/optimize/SKILL.md`
+- `plugins/prompt-optimizer/evals/vague-spanish-request/prompt.md` + graders
+
+**Estimated scope:** S
+
+## Task 4: `system-prompt` type
+
+**Description:** Add type detection to the workflow and the `system-prompt` structure (role → background → rules with
+reasons → format guidance → examples if given), with one skeleton and one raw → optimized example. Add eval scenario 4
+(reusable system prompt that must answer users in Spanish).
+
+**Acceptance criteria:**
+- [ ] The type line reads `system-prompt`; the prompt has a one-sentence role and "Respond in Spanish."
+- [ ] The user can force a type in the raw text
+- [ ] Earlier evals still pass
+
+**Verification:**
+- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes all cases
+
+**Dependencies:** Task 3
+
+**Files likely touched:**
+- `plugins/prompt-optimizer/skills/optimize/SKILL.md`
+- `plugins/prompt-optimizer/skills/optimize/reference/prompt-types.md`
+- `plugins/prompt-optimizer/skills/optimize/reference/examples.md`
+- `plugins/prompt-optimizer/evals/spanish-system-prompt/` + graders
+
+**Estimated scope:** M
+
+## Task 5: `subagent` and `skill` types
+
+**Description:** Add both file-producing types: `subagent` (frontmatter `name`, short `description`, `tools` only if
+limited; body restates every rule) and `skill` (`name` kebab-case, third-person `description` with what + when, concise
+body). Add eval scenario 3 (English reviewer subagent).
+
+**Acceptance criteria:**
+- [ ] Subagent output is a complete Markdown file with valid YAML frontmatter
+- [ ] Skill output follows the authoring constraints (name ≤ 64 chars, lowercase/hyphens; description ≤ 1024 chars)
+- [ ] Earlier evals still pass
+
+**Verification:**
+- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes all cases
+- [ ] Manual: save a generated subagent to a scratch `.claude/agents/` and confirm Claude Code lists it
+
+**Dependencies:** Task 4
+
+**Files likely touched:**
+- `plugins/prompt-optimizer/skills/optimize/reference/prompt-types.md`
+- `plugins/prompt-optimizer/skills/optimize/reference/examples.md`
+- `plugins/prompt-optimizer/evals/english-reviewer-subagent/` + graders
+
+**Estimated scope:** S
+
+## Checkpoint: Complete
+- [ ] `claude plugin eval ./plugins/prompt-optimizer --no-publish` (default runs) passes all 4 cases
+- [ ] One generated `task` prompt executed in a fresh session without clarification about intent
+- [ ] Repository checks pass; README lists the plugin
+- [ ] Ready for review / PR
