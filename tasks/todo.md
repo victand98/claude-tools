@@ -38,13 +38,13 @@ graders for format, language, faithfulness and rule compliance, plus a `tool_use
 in git.
 
 **Acceptance criteria:**
-- [ ] `evals/clear-spanish-task/` exists with `prompt.md` and graders
-- [ ] The case passes with the plugin and the report shows the skill fired
-- [ ] `plugins/*/evals/results/` is git-ignored
+- [x] `evals/clear-spanish-task/` exists with `prompt.md` and graders
+- [x] The case passes with the plugin and the report shows the skill fired
+- [x] `plugins/*/evals/results/` is git-ignored
 
 **Verification:**
-- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` exits 0
-- [ ] `git status` shows no results files
+- [x] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` exits 0
+- [x] `git status` shows no results files
 
 **Dependencies:** Task 1
 

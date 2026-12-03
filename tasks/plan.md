@@ -25,7 +25,7 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 
 ### Phase 1: Task path end to end
 - [x] Task 1: Scaffold the plugin and make the `task` path work
-- [ ] Task 2: Eval suite for the `task` path
+- [x] Task 2: Eval suite for the `task` path
 
 ### Checkpoint: Task path
 - [ ] `marketplace.py check`, unittest and `claude plugin validate` pass
