@@ -6,5 +6,11 @@
     "name": "Víctor Andrés Rojas",
     "url": "https://github.com/victand98"
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "prompt-optimizer",
+      "source": "./plugins/prompt-optimizer",
+      "description": "Turns raw text in any language into an optimized English prompt for Claude"
+    }
+  ]
 }

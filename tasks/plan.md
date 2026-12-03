@@ -24,7 +24,7 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 ## Task List
 
 ### Phase 1: Task path end to end
-- [ ] Task 1: Scaffold the plugin and make the `task` path work
+- [x] Task 1: Scaffold the plugin and make the `task` path work
 - [ ] Task 2: Eval suite for the `task` path
 
 ### Checkpoint: Task path

@@ -13,7 +13,9 @@ Update with `/plugin marketplace update victor-tools`, or enable auto-update in 
 
 ## Plugins
 
-None published yet.
+| Plugin | What it does |
+|---|---|
+| [prompt-optimizer](plugins/prompt-optimizer) | Turns raw text in any language into an optimized English prompt for Claude |
 
 ## Layout
 

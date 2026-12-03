@@ -10,15 +10,15 @@ rules → self-check → output (type line, one code block, assumptions in the i
 READMEs.
 
 **Acceptance criteria:**
-- [ ] `/prompt-optimizer:optimize <clear Spanish task>` returns a type line, one fenced English prompt, then
+- [x] `/prompt-optimizer:optimize <clear Spanish task>` returns a type line, one fenced English prompt, then
       assumptions in Spanish
-- [ ] Every fact in the raw input (names, paths, values, constraints) appears in the prompt
-- [ ] A negative request ("optimize this SQL query") does not load the skill
+- [x] Every fact in the raw input (names, paths, values, constraints) appears in the prompt
+- [x] A negative request ("optimize this SQL query") does not load the skill
 
 **Verification:**
-- [ ] `python3 scripts/marketplace.py check` and `python3 -m unittest discover --start-directory tests` pass
-- [ ] `claude plugin validate ./plugins/prompt-optimizer` passes
-- [ ] Manual: `claude --plugin-dir ./plugins/prompt-optimizer` with one positive and one negative prompt
+- [x] `python3 scripts/marketplace.py check` and `python3 -m unittest discover --start-directory tests` pass
+- [x] `claude plugin validate ./plugins/prompt-optimizer` passes
+- [x] Manual: `claude --plugin-dir ./plugins/prompt-optimizer` with one positive and one negative prompt
 
 **Dependencies:** None
 

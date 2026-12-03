@@ -1,0 +1,22 @@
+# prompt-optimizer
+
+Turns raw text in any language into an optimized English prompt for Claude, ready to paste into Claude Code, a
+subagent or the API. It applies Anthropic's prompting guidance, keeps every fact from the input and lists the
+assumptions it made.
+
+It is Markdown only: no setup, external services, credentials or stored data.
+
+## Install
+
+```
+/plugin marketplace add victand98/claude-tools
+/plugin install prompt-optimizer@victor-tools
+```
+
+## Usage
+
+| Command | What it does |
+|---|---|
+| `/prompt-optimizer:optimize <raw text>` | Returns the prompt type, the English prompt and the assumptions to review |
+
+The skill also loads when you ask in chat to optimize or improve a prompt.
