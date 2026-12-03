@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "prompt-optimizer",
+  "version": "0.0.0",
+  "description": "Turns raw text in any language into an optimized English prompt for Claude",
+  "author": {
+    "name": "Víctor Andrés Rojas",
+    "url": "https://github.com/victand98"
+  },
+  "homepage": "https://github.com/victand98/claude-tools",
+  "repository": "https://github.com/victand98/claude-tools",
+  "license": "MIT",
+  "keywords": []
+}
