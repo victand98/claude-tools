@@ -20,7 +20,7 @@ Claude, ready to paste into Claude Code, a subagent, or the API.
    - after it, a short list of the assumptions made and gaps worth reviewing, written in the language of the raw text
      (omitted when there are none).
 2. **Vague input.** When the raw text does not let the skill infer the goal or the deliverable, it asks 1–3 focused
-   questions (in the raw text's language) before producing anything, then produces the prompt after the answers.
+   questions (in the raw text's language, with `AskUserQuestion` when available) before producing anything, then produces the prompt after the answers.
    Missing details that are not critical become listed assumptions, never invented facts.
 3. **Prompt type detection.** The skill classifies the input as one of `task` (default), `system-prompt`, `subagent`
    or `skill`, and uses that type's structure. The detected type is stated in one line above the code block. The user
@@ -29,6 +29,10 @@ Claude, ready to paste into Claude Code, a subagent, or the API.
    language, the prompt states it explicitly (e.g. "Respond in Spanish.").
 5. **Faithfulness.** Every requirement, constraint, name, path and value in the raw text appears in the prompt;
    nothing is added that the raw text does not support, except standard structure and the assumptions listed in (1).
+
+6. **Gap resolution.** Before replying, the gaps that would change what the receiving agent does are asked in a single
+   `AskUserQuestion` round (at most 4 questions), and the answers are applied to the prompt. Without the tool, or if
+   the user dismisses it, the prompt is delivered with those gaps listed.
 
 ## Grounding: rules the skill applies
 

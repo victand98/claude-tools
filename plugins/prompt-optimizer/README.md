@@ -30,6 +30,9 @@ The type is detected from the input; name it in the input to force it.
 |---|---|
 | `/prompt-optimizer:optimize <raw text>` | Returns the prompt type, the English prompt and the assumptions to review |
 
-When the input does not say what the goal or deliverable is, it asks up to three questions first.
+When the input does not say what the goal or deliverable is, it asks up to three questions first. Before writing the prompt, it
+asks up to four questions about the gaps that would change the result; dismiss them to get the prompt with those gaps
+listed. In
+interactive sessions these appear as selectable questions; otherwise the questions and gaps are plain text.
 
 The skill also loads when you ask in chat to optimize or improve a prompt.

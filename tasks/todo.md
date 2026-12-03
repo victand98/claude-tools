@@ -129,6 +129,23 @@ body). Add eval scenario 3 (English reviewer subagent).
 
 **Estimated scope:** S
 
+## Task 6: Resolve vague input and gaps with `AskUserQuestion`
+
+**Description:** Use selectable questions for vague input, and after the first reply ask one round about the gaps that
+matter, then regenerate (SPEC stories 2 and 6).
+
+**Acceptance criteria:**
+- [x] Interactive: a clear task with relevant gaps asks at most 4 questions, then returns one resolved prompt
+- [x] Interactive: dismissing the questions still returns the prompt with the gaps listed
+- [x] Interactive: vague input asks 1–3 questions through the tool
+- [x] Without the tool, earlier evals still pass
+
+**Verification:**
+- [x] Headless run with a permission host that answers the questions
+- [x] `claude plugin eval ./plugins/prompt-optimizer --no-publish` passes all cases
+
+**Dependencies:** Task 5
+
 ## Checkpoint: Complete
 - [x] `claude plugin eval ./plugins/prompt-optimizer --no-publish` (default runs) passes all 4 cases
 - [x] One generated `task` prompt executed in a fresh session without clarification about intent

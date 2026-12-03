@@ -42,12 +42,26 @@ so write them into the prompt and leave them unexecuted: change no files and run
    - every extracted fact appears in it;
    - every requirement in it comes from the raw text or is listed as an assumption;
    - it satisfies the prompting rules.
+8. [Resolve gaps](#resolving-gaps), then reply with the [Output](#output).
 
 ## When the raw text is too vague
 
-Reply only with one to three focused questions in the language of the raw text, asking for what blocks writing the
-prompt. Send no draft, code block or assumption list. After the user answers, continue the workflow with the raw text
-and the answers together.
+Ask one to three focused questions in the language of the raw text, asking for what blocks writing the prompt, with the
+`AskUserQuestion` tool. Without that tool, reply only with the questions. Either way, send no draft, code block or
+assumption list yet. After the user answers, continue the workflow with the raw text and the answers together.
+
+## Resolving gaps
+
+If some open details would change what the receiving agent does, ask about them with one `AskUserQuestion` call in the
+language of the raw text before replying:
+
+- at most four questions, the ones with the largest effect first;
+- each question understandable on its own, with concrete options, including leaving the choice to the agent when that
+  is reasonable.
+
+Write the answers into the prompt and list only the gaps still open. Ask one round only. Reply without asking when no
+gap matters or the tool is unavailable. When the user dismisses the questions, reply with the prompt as drafted and
+list those gaps.
 
 ## Output
 

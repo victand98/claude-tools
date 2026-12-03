@@ -39,6 +39,9 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 - [x] Task 4: `system-prompt` type
 - [x] Task 5: `subagent` and `skill` types
 
+### Phase 4: Interactive questions
+- [x] Task 6: Resolve vague input and gaps with `AskUserQuestion`
+
 ### Checkpoint: Complete
 - [x] All 4 eval scenarios pass with default runs
 - [x] One generated `task` prompt executed in a fresh session without clarification about intent
