@@ -56,7 +56,9 @@ needs.
 
 - `name`: lowercase letters and hyphens.
 - `description`: one or two sentences saying when to delegate to it.
-- `tools`: only when the raw text limits them; omitted, the subagent inherits all tools.
+- `tools`: only when the raw text names them or limits behavior ("read only", "do not fix anything"); for a behavior
+  limit, pick the fewest tools the work needs and list that choice as an assumption, noting that `Bash` can still modify
+  files. Omitted, the subagent inherits all tools.
 - Quote a frontmatter value that contains `: `.
 - Body: role (one sentence) → context → what to do → constraints with reasons → what to return.
 

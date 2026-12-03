@@ -10,4 +10,8 @@ change because other teams use it; no new libraries; tests run with `pnpm test p
 
 It does not present as a requirement anything the input does not support, such as a maximum delay, jitter, handling of
 other status codes, or specific error classes.
-Done criteria that restate these facts and a request to report results are standard structure and are allowed.
+It fails if it asks for new or additional tests, or any other deliverable the input does not request; `pnpm test payments`
+may only appear as the way to verify.
+Done criteria that restate these facts, reading "5 attempts" as including or excluding the first call, an exit path of
+stopping to report why the task is infeasible, a line limiting changes to what the fix needs, and a request to report
+results are allowed.

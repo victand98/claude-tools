@@ -14,7 +14,7 @@ Reply:
 Type: `task`
 
 ```
-The CSV export in `app/reports/export.py` corrupts names that contain accented characters. The exported file is opened
+The CSV export in `app/reports/export.py` truncates names that contain accented characters. The exported file is opened
 in Excel.
 
 Fix the export so accented names are intact when the file is opened in Excel. Only make changes that this fix requires.
@@ -68,6 +68,7 @@ Type: `subagent`
 ---
 name: flaky-test-finder
 description: Finds tests whose result changes between runs. Use when the test suite fails intermittently.
+tools: Read, Grep, Glob, Bash
 ---
 
 You are a test engineer who identifies flaky tests.
@@ -79,3 +80,5 @@ gives the same results, say so and state how many runs you made.
 
 Assumptions and gaps to review:
 - You don't say how many runs are enough.
+- Because it must not fix anything, I limited `tools` to reading, searching and `Bash` for `npm test`; `Bash` can still
+  modify files.

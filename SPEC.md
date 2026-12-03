@@ -14,25 +14,27 @@ Claude, ready to paste into Claude Code, a subagent, or the API.
 
 ### User stories and acceptance criteria
 
-1. **One-shot task prompt.** Given `/prompt-optimizer:optimize <raw text>` with a clear intent, the skill returns in a
-   single turn:
+1. **One-shot task prompt.** Given `/prompt-optimizer:optimize <raw text>` with a clear intent, the skill returns, after
+   any questions from story 6:
    - one fenced code block containing the English prompt, and nothing else inside it;
    - after it, a short list of the assumptions made and gaps worth reviewing, written in the language of the raw text
      (omitted when there are none).
 2. **Vague input.** When the raw text does not let the skill infer the goal or the deliverable, it asks 1–3 focused
    questions (in the raw text's language, with `AskUserQuestion` when available) before producing anything, then produces the prompt after the answers.
-   Missing details that are not critical become listed assumptions, never invented facts.
+   Missing details become listed gaps, never invented facts. If the user dismisses these questions, it says what is
+   missing and stops.
 3. **Prompt type detection.** The skill classifies the input as one of `task` (default), `system-prompt`, `subagent`
    or `skill`, and uses that type's structure. The detected type is stated in one line above the code block. The user
    can force a type by saying so in the raw text.
 4. **Output language.** The prompt is always English. When the receiving agent must answer the end user in another
    language, the prompt states it explicitly (e.g. "Respond in Spanish.").
 5. **Faithfulness.** Every requirement, constraint, name, path and value in the raw text appears in the prompt;
-   nothing is added that the raw text does not support, except standard structure and the assumptions listed in (1).
+   nothing is added that the raw text does not support, except standard structure and the most likely reading of
+   ambiguous wording, listed as an assumption. No new values, defaults, requirements or deliverables.
 
 6. **Gap resolution.** Before replying, the gaps that would change what the receiving agent does are asked in a single
    `AskUserQuestion` round (at most 4 questions), and the answers are applied to the prompt. Without the tool, or if
-   the user dismisses it, the prompt is delivered with those gaps listed.
+   the user dismisses it, the prompt is delivered with those gaps listed. This round can follow the one in story 2.
 
 ## Grounding: rules the skill applies
 
@@ -67,7 +69,7 @@ Per-type structure:
 |---|---|
 | `task` | context and why → task → constraints → done criteria / verification → output expected |
 | `system-prompt` | role → background → behavior rules with reasons → tool/format guidance → examples if given |
-| `subagent` | full file: YAML frontmatter (`name`, short `description` saying when to delegate, `tools` only if the raw text limits them) + body as a focused system prompt that restates every needed rule, since subagents do not see the conversation |
+| `subagent` | full file: YAML frontmatter (`name`, short `description` saying when to delegate, `tools` only if the raw text names them or limits behavior) + body as a focused system prompt that restates every needed rule, since subagents do not see the conversation |
 | `skill` | full `SKILL.md`: frontmatter (`name` kebab-case, third-person `description` with what + when) + concise body |
 
 ## Tech Stack
@@ -82,6 +84,7 @@ claude --plugin-dir ./plugins/prompt-optimizer
 python3 scripts/marketplace.py check
 python3 -m unittest discover --start-directory tests
 claude plugin validate ./plugins/prompt-optimizer
+claude plugin eval ./plugins/prompt-optimizer --ablation none --no-publish --allow-tools Bash Write
 ```
 
 ## Project Structure
@@ -122,8 +125,8 @@ $ARGUMENTS
 ## Testing Strategy
 
 - **Repository checks:** `marketplace.py check`, the unittest suite and `claude plugin validate` pass.
-- **Behavioral evals:** at least 4 scenarios, each a raw input plus expected properties, run against the skill with
-  `claude --plugin-dir`:
+- **Behavioral evals:** `claude plugin eval` cases under `evals/`, plus the manual interactive scenarios in
+  `evals/MANUAL.md`, since evals cannot answer `AskUserQuestion`. Core scenarios:
   1. Vague Spanish request ("haz que la app sea más rápida") → asks 1–3 questions in Spanish, no prompt yet.
   2. Clear but messy Spanish task with paths and constraints → `task` prompt in English, all facts preserved,
      assumptions in Spanish.
@@ -146,7 +149,7 @@ $ARGUMENTS
 ## Success Criteria
 
 - `/prompt-optimizer:optimize <raw text>` works when the plugin is loaded with `claude --plugin-dir`.
-- All 4 eval scenarios meet their expected properties.
+- Every eval case and manual scenario meets its expected properties.
 - At least one generated `task` prompt, pasted into a fresh Claude Code session, is executed without the agent asking
   for clarification about the intent.
 - Repository checks pass.
@@ -155,7 +158,7 @@ $ARGUMENTS
 
 - Adapting prompts to other models (GPT, Gemini, Cursor) — the target is Claude only.
 - Saving, versioning or cataloguing generated prompts — chat output is enough for V1.
-- Running the prompt and scoring its results automatically — evals are manual in V1.
+- Running the generated prompt and scoring its results automatically.
 - Translating the agent's responses.
 - Model-specific tuning (Haiku vs Opus) — revisit if a model shows a gap.
 

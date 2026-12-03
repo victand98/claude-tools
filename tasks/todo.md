@@ -147,7 +147,8 @@ matter, then regenerate (SPEC stories 2 and 6).
 **Dependencies:** Task 5
 
 ## Checkpoint: Complete
-- [x] `claude plugin eval ./plugins/prompt-optimizer --no-publish` (default runs) passes all 4 cases
+- [ ] `claude plugin eval ./plugins/prompt-optimizer --ablation none --no-publish --allow-tools Bash Write` passes all cases
+- [x] Scenarios in `plugins/prompt-optimizer/evals/MANUAL.md` pass
 - [x] One generated `task` prompt executed in a fresh session without clarification about intent
 - [x] Repository checks pass; README lists the plugin
 - [ ] Ready for review / PR

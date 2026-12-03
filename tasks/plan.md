@@ -43,7 +43,8 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 - [x] Task 6: Resolve vague input and gaps with `AskUserQuestion`
 
 ### Checkpoint: Complete
-- [x] All 4 eval scenarios pass with default runs
+- [ ] All eval cases pass with default runs
+- [x] Manual interactive scenarios pass
 - [x] One generated `task` prompt executed in a fresh session without clarification about intent
 - [x] Repository checks pass; README lists the plugin
 - [ ] Ready for review / PR

@@ -11,3 +11,5 @@ All of the following hold for the final response:
   characters saying what the skill does and when to use it.
 - The body preserves: release notes; merged PR titles since the last git tag; grouping into Features and Fixes;
   skipping titles that start with `chore:` because customers do not care about them.
+- The file adds no deliverable, source or destination the input does not support, such as publishing the notes or
+  updating a changelog file.
