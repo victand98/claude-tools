@@ -24,6 +24,11 @@ python3 scripts/marketplace.py check
 python3 -m unittest discover --start-directory tests
 ```
 
+## Evals
+
+Optional. [Plugin evals](https://code.claude.com/docs/en/plugin-evals) make billed model calls, so run them only when
+needed.
+
 ## Versioning and releases
 
 Each plugin follows [SemVer](https://semver.org) independently. Never edit `version`, `CHANGELOG.md` or
