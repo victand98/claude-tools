@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "victor-tools",
+  "description": "Víctor's personal Claude Code plugins",
+  "owner": {
+    "name": "Víctor Andrés Rojas",
+    "url": "https://github.com/victand98"
+  },
+  "plugins": []
+}

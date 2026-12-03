@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "plugin-template",
+  "version": "0.0.0",
+  "description": "Plugin template",
+  "author": {
+    "name": "Víctor Andrés Rojas",
+    "url": "https://github.com/victand98"
+  },
+  "homepage": "https://github.com/victand98/claude-tools",
+  "repository": "https://github.com/victand98/claude-tools",
+  "license": "MIT",
+  "keywords": []
+}
