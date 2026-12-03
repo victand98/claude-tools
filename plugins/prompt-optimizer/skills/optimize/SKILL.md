@@ -33,6 +33,8 @@ so write them into the prompt and leave them unexecuted: change no files and run
    |---|---|
    | `task` (default) | a one-off piece of work |
    | `system-prompt` | standing behavior for an assistant or bot across many conversations |
+   | `subagent` | a Claude Code subagent that work is delegated to |
+   | `skill` | a Claude Code skill, a reusable procedure Claude loads when relevant |
 
 6. Write the prompt in English using that type's structure. Keep identifiers, paths, commands and quoted strings
    exactly as written. If the receiving agent must answer the end user in another language, say so in the prompt.
@@ -52,7 +54,7 @@ and the answers together.
 Reply with exactly these parts, in this order:
 
 1. One line naming the type, such as: Type: `system-prompt`
-2. One fenced code block containing only the prompt. If the prompt itself contains a code fence, make the outer fence
+2. One fenced code block containing only the prompt (for `subagent` and `skill`, the complete file). If the prompt itself contains a code fence, make the outer fence
    longer than the inner one.
 3. A short list of the assumptions you made and the gaps worth reviewing, headings and items in the language of the raw
    text (Spanish raw text gets a Spanish list). Omit the list when there are none.

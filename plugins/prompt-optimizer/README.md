@@ -6,6 +6,17 @@ assumptions it made.
 
 It is Markdown only: no setup, external services, credentials or stored data.
 
+## Prompt types
+
+The type is detected from the input; name it in the input to force it.
+
+| Type | Output |
+|---|---|
+| `task` (default) | A one-off request for an agent |
+| `system-prompt` | Standing instructions for an assistant |
+| `subagent` | A complete subagent file |
+| `skill` | A complete `SKILL.md` |
+
 ## Install
 
 ```

@@ -112,13 +112,13 @@ limited; body restates every rule) and `skill` (`name` kebab-case, third-person 
 body). Add eval scenario 3 (English reviewer subagent).
 
 **Acceptance criteria:**
-- [ ] Subagent output is a complete Markdown file with valid YAML frontmatter
-- [ ] Skill output follows the authoring constraints (name ≤ 64 chars, lowercase/hyphens; description ≤ 1024 chars)
-- [ ] Earlier evals still pass
+- [x] Subagent output is a complete Markdown file with valid YAML frontmatter
+- [x] Skill output follows the authoring constraints (name ≤ 64 chars, lowercase/hyphens; description ≤ 1024 chars)
+- [x] Earlier evals still pass
 
 **Verification:**
-- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes all cases
-- [ ] Manual: save a generated subagent to a scratch `.claude/agents/` and confirm Claude Code lists it
+- [x] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes all cases
+- [x] Manual: save a generated subagent to a scratch `.claude/agents/` and confirm Claude Code lists it
 
 **Dependencies:** Task 4
 

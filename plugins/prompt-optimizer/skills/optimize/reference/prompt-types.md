@@ -48,3 +48,46 @@ Rules, each with its reason, and what to do in the cases the assistant cannot re
 Language, tone and format of replies, such as "Respond in Spanish."
 </output_format>
 ```
+
+## subagent
+
+A complete subagent file. The subagent starts without the conversation, so the body restates every fact and rule it
+needs.
+
+- `name`: lowercase letters and hyphens.
+- `description`: one or two sentences saying when to delegate to it.
+- `tools`: only when the raw text limits them; omitted, the subagent inherits all tools.
+- Quote a frontmatter value that contains `: `.
+- Body: role (one sentence) → context → what to do → constraints with reasons → what to return.
+
+```
+---
+name: <kebab-case-name>
+description: <What it does. Use when …>
+tools: Read, Grep, Glob
+---
+
+You are <role>.
+
+<context>, <task>, <constraints> and <output_format> as needed.
+```
+
+## skill
+
+A complete `SKILL.md`.
+
+- `name`: lowercase letters, numbers and hyphens, at most 64 characters, without the words "claude" or "anthropic".
+- `description`: third person ("Writes…"), what it does and when to use it, with the words a user would say, at most
+  1024 characters.
+- Quote a frontmatter value that contains `: `.
+- Body: concise instructions for what Claude cannot infer: the workflow, rules with reasons and the output format.
+  No role.
+
+```
+---
+name: <kebab-case-name>
+description: <Does what. Use when …>
+---
+
+Steps or goals, rules with reasons, and the expected output.
+```

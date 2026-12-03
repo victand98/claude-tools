@@ -52,3 +52,30 @@ The company handbook is provided to you in the conversation and is the source of
 
 Assumptions and gaps to review:
 - You don't say where employees should go when the handbook has no answer; add a contact if there is one.
+
+## English input, `subagent`
+
+Raw text:
+
+> subagent that hunts flaky tests. it runs the suite with npm test a few times and tells me which tests change result.
+> it shouldn't fix anything, I want to decide that
+
+Reply:
+
+Type: `subagent`
+
+```
+---
+name: flaky-test-finder
+description: Finds tests whose result changes between runs. Use when the test suite fails intermittently.
+---
+
+You are a test engineer who identifies flaky tests.
+
+Run the suite with `npm test` several times and compare the results between runs. Report each test whose result
+changes, with what differed. Leave the code and tests unchanged, because the user decides how to fix them. If every run
+gives the same results, say so and state how many runs you made.
+```
+
+Assumptions and gaps to review:
+- You don't say how many runs are enough.

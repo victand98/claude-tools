@@ -37,7 +37,7 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 
 ### Phase 3: Reusable prompt types
 - [x] Task 4: `system-prompt` type
-- [ ] Task 5: `subagent` and `skill` types
+- [x] Task 5: `subagent` and `skill` types
 
 ### Checkpoint: Complete
 - [ ] All 4 eval scenarios pass with default runs
