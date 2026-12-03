@@ -67,11 +67,11 @@ focused questions in the input's language and produce nothing else; otherwise pr
 scenario 1 ("haz que la app sea más rápida").
 
 **Acceptance criteria:**
-- [ ] Vague input yields 1–3 questions in Spanish and no prompt code block
-- [ ] The clear-task eval from Task 2 still produces a prompt without questions
+- [x] Vague input yields 1–3 questions in Spanish and no prompt code block
+- [x] The clear-task eval from Task 2 still produces a prompt without questions
 
 **Verification:**
-- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes both cases
+- [x] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes both cases
 
 **Dependencies:** Task 2
 

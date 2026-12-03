@@ -19,4 +19,6 @@ It is Markdown only: no setup, external services, credentials or stored data.
 |---|---|
 | `/prompt-optimizer:optimize <raw text>` | Returns the prompt type, the English prompt and the assumptions to review |
 
+When the input does not say what the goal or deliverable is, it asks up to three questions first.
+
 The skill also loads when you ask in chat to optimize or improve a prompt.

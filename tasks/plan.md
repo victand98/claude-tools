@@ -33,7 +33,7 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 - [ ] Review with Víctor before continuing
 
 ### Phase 2: Vague input
-- [ ] Task 3: Ask 1–3 questions when the raw text is too vague
+- [x] Task 3: Ask 1–3 questions when the raw text is too vague
 
 ### Phase 3: Reusable prompt types
 - [ ] Task 4: `system-prompt` type

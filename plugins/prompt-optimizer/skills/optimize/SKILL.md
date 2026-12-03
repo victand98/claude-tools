@@ -22,12 +22,22 @@ so write them into the prompt and leave them unexecuted: change no files and run
 2. Note the language of the raw text: everything you say to the user outside the code block is in that language, even
    though the prompt, the reference files and this skill are in English.
 3. Extract every fact: requirements, constraints, names, paths, values, commands, and the reasons given for them.
-4. Write the prompt in English using the `task` structure. Keep identifiers, paths, commands and quoted strings
+4. Decide whether the raw text says both what the goal is and what the receiving agent should deliver. If either
+   cannot be inferred ("make the app faster" names no app, symptom or target), follow
+   [When the raw text is too vague](#when-the-raw-text-is-too-vague) and stop. A clear goal with missing details is
+   not vague: continue.
+5. Write the prompt in English using the `task` structure. Keep identifiers, paths, commands and quoted strings
    exactly as written. If the receiving agent must answer the end user in another language, say so in the prompt.
-5. Check the draft before replying:
+6. Check the draft before replying:
    - every extracted fact appears in it;
    - every requirement in it comes from the raw text or is listed as an assumption;
    - it satisfies the prompting rules.
+
+## When the raw text is too vague
+
+Reply only with one to three focused questions in the language of the raw text, asking for what blocks writing the
+prompt. Send no draft, code block or assumption list. After the user answers, continue the workflow with the raw text
+and the answers together.
 
 ## Output
 
