@@ -36,7 +36,7 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 - [x] Task 3: Ask 1–3 questions when the raw text is too vague
 
 ### Phase 3: Reusable prompt types
-- [ ] Task 4: `system-prompt` type
+- [x] Task 4: `system-prompt` type
 - [ ] Task 5: `subagent` and `skill` types
 
 ### Checkpoint: Complete

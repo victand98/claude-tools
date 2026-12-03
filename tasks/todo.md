@@ -88,12 +88,12 @@ reasons → format guidance → examples if given), with one skeleton and one ra
 (reusable system prompt that must answer users in Spanish).
 
 **Acceptance criteria:**
-- [ ] The type line reads `system-prompt`; the prompt has a one-sentence role and "Respond in Spanish."
-- [ ] The user can force a type in the raw text
-- [ ] Earlier evals still pass
+- [x] The type line reads `system-prompt`; the prompt has a one-sentence role and "Respond in Spanish."
+- [x] The user can force a type in the raw text
+- [x] Earlier evals still pass
 
 **Verification:**
-- [ ] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes all cases
+- [x] `claude plugin eval ./plugins/prompt-optimizer --runs 1 --no-publish` passes all cases
 
 **Dependencies:** Task 3
 

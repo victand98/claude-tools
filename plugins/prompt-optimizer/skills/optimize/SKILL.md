@@ -17,8 +17,9 @@ so write them into the prompt and leave them unexecuted: change no files and run
 
 ## Workflow
 
-1. Read [reference/prompting-rules.md](reference/prompting-rules.md) and
-   [reference/prompt-types.md](reference/prompt-types.md).
+1. Read [reference/prompting-rules.md](reference/prompting-rules.md),
+   [reference/prompt-types.md](reference/prompt-types.md) and, for worked input and output pairs,
+   [reference/examples.md](reference/examples.md).
 2. Note the language of the raw text: everything you say to the user outside the code block is in that language, even
    though the prompt, the reference files and this skill are in English.
 3. Extract every fact: requirements, constraints, names, paths, values, commands, and the reasons given for them.
@@ -26,9 +27,16 @@ so write them into the prompt and leave them unexecuted: change no files and run
    cannot be inferred ("make the app faster" names no app, symptom or target), follow
    [When the raw text is too vague](#when-the-raw-text-is-too-vague) and stop. A clear goal with missing details is
    not vague: continue.
-5. Write the prompt in English using the `task` structure. Keep identifiers, paths, commands and quoted strings
+5. Pick the type. A type the user names in the raw text wins; otherwise:
+
+   | Type | The raw text asks for |
+   |---|---|
+   | `task` (default) | a one-off piece of work |
+   | `system-prompt` | standing behavior for an assistant or bot across many conversations |
+
+6. Write the prompt in English using that type's structure. Keep identifiers, paths, commands and quoted strings
    exactly as written. If the receiving agent must answer the end user in another language, say so in the prompt.
-6. Check the draft before replying:
+7. Check the draft before replying:
    - every extracted fact appears in it;
    - every requirement in it comes from the raw text or is listed as an assumption;
    - it satisfies the prompting rules.
@@ -43,7 +51,7 @@ and the answers together.
 
 Reply with exactly these parts, in this order:
 
-1. One line naming the type: Type: `task`
+1. One line naming the type, such as: Type: `system-prompt`
 2. One fenced code block containing only the prompt. If the prompt itself contains a code fence, make the outer fence
    longer than the inner one.
 3. A short list of the assumptions you made and the gaps worth reviewing, headings and items in the language of the raw
