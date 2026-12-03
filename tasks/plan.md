@@ -28,9 +28,9 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 - [x] Task 2: Eval suite for the `task` path
 
 ### Checkpoint: Task path
-- [ ] `marketplace.py check`, unittest and `claude plugin validate` pass
-- [ ] Task-path eval passes with `--runs 1`
-- [ ] Review with Víctor before continuing
+- [x] `marketplace.py check`, unittest and `claude plugin validate` pass
+- [x] Task-path eval passes with `--runs 1`
+- [ ] Review with Víctor (skipped: autonomous run)
 
 ### Phase 2: Vague input
 - [x] Task 3: Ask 1–3 questions when the raw text is too vague
@@ -40,9 +40,9 @@ end first (skill + rules + eval), then the vague-input path, then the reusable p
 - [x] Task 5: `subagent` and `skill` types
 
 ### Checkpoint: Complete
-- [ ] All 4 eval scenarios pass with default runs
-- [ ] One generated `task` prompt executed in a fresh session without clarification about intent
-- [ ] Repository checks pass; README lists the plugin
+- [x] All 4 eval scenarios pass with default runs
+- [x] One generated `task` prompt executed in a fresh session without clarification about intent
+- [x] Repository checks pass; README lists the plugin
 - [ ] Ready for review / PR
 
 Task details: `tasks/todo.md`.

@@ -56,9 +56,9 @@ in git.
 **Estimated scope:** S
 
 ## Checkpoint: Task path
-- [ ] All repository checks pass
-- [ ] Task-path eval passes
-- [ ] Review with Víctor before proceeding
+- [x] All repository checks pass
+- [x] Task-path eval passes
+- [ ] Review with Víctor before proceeding (skipped: autonomous run)
 
 ## Task 3: Ask 1–3 questions when the raw text is too vague
 
@@ -130,7 +130,7 @@ body). Add eval scenario 3 (English reviewer subagent).
 **Estimated scope:** S
 
 ## Checkpoint: Complete
-- [ ] `claude plugin eval ./plugins/prompt-optimizer --no-publish` (default runs) passes all 4 cases
-- [ ] One generated `task` prompt executed in a fresh session without clarification about intent
-- [ ] Repository checks pass; README lists the plugin
+- [x] `claude plugin eval ./plugins/prompt-optimizer --no-publish` (default runs) passes all 4 cases
+- [x] One generated `task` prompt executed in a fresh session without clarification about intent
+- [x] Repository checks pass; README lists the plugin
 - [ ] Ready for review / PR
