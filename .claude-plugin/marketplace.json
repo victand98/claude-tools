@@ -11,6 +11,11 @@
       "name": "prompt-optimizer",
       "source": "./plugins/prompt-optimizer",
       "description": "Turns raw text in any language into an optimized English prompt for Claude"
+    },
+    {
+      "name": "sdd",
+      "source": "./plugins/sdd",
+      "description": "Spec-driven development for any task: living specs, delta specs, lanes sized by scope and an independent spec review"
     }
   ]
 }
