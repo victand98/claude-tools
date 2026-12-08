@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sdd",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Spec-driven development for any task: living specs, delta specs, lanes sized by scope and an independent spec review",
   "author": {
     "name": "Víctor Andrés Rojas",
@@ -10,5 +10,13 @@
   "homepage": "https://github.com/victand98/claude-tools",
   "repository": "https://github.com/victand98/claude-tools",
   "license": "MIT",
-  "keywords": ["spec-driven-development", "specs", "requirements", "ears", "tdd", "code-review", "workflow"]
+  "keywords": [
+    "spec-driven-development",
+    "specs",
+    "requirements",
+    "ears",
+    "tdd",
+    "code-review",
+    "workflow"
+  ]
 }
