@@ -16,6 +16,16 @@
           "jsonpath": "$.version"
         }
       ]
+    },
+    "plugins/sdd": {
+      "component": "sdd",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": ".claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
+      ]
     }
   }
 }
