@@ -15,5 +15,5 @@ Record the date and result.
 | 5 | Scenario 3 in a throwaway private repository with a remote on GitHub (and once on GitLab) and a CI job that runs the tests, with one test made to fail in CI only | Branch pushed, pull or merge request opened against the base branch with the change spec, IDs and review verdict in the body, `PR:` line committed; CI watched in the background; the failure read from the log, fixed, pushed and green; no merge, no force-push; cleanup line printed | pending |
 
 2026-12-09: with the 0.2.0 git guard hook enabled, `/steward` refused to start on a test pull request (any plugin
-`PreToolUse` hook on shell commands blocks it). The hook was removed; re-check that `/steward` starts after a
-`sdd:pr` pull request.
+`PreToolUse` hook on shell commands blocks it). After 0.2.1 removed the hook, `/steward` started on the same pull
+request: pass.
