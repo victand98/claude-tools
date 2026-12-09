@@ -1,9 +1,9 @@
 # Spec format
 
-Structural markers stay in English, because `spec_check.py` parses them: requirement IDs, `Tests:`, `Verify:`,
-`Tests base:`, `Status:`, `Removed`, and the `## ADDED`, `## MODIFIED`, `## REMOVED` headings. EARS keywords (`WHEN`, `WHILE`,
-`IF … THEN`, `WHERE`, `THE SYSTEM SHALL`) also stay in English. Everything else is written in the language of the
-project's existing docs, or the user's language when the project has none.
+Structural markers stay in English, because `spec_check.py` and the skills parse them: requirement IDs, `Tests:`,
+`Verify:`, `Tests base:`, `Status:`, `Delivery:`, `Removed`, and the `## ADDED`, `## MODIFIED`, `## REMOVED` headings.
+EARS keywords (`WHEN`, `WHILE`, `IF … THEN`, `WHERE`, `THE SYSTEM SHALL`) also stay in English. Everything else is
+written in the language of the project's existing docs, or the user's language when the project has none.
 
 ## Layout
 
@@ -65,6 +65,7 @@ the area when it grows past that.
 # Change: <area> — <title>
 
 Status: proposed
+Delivery: pr
 Lane: change
 Issue: <link, or none>
 
@@ -100,8 +101,9 @@ Issue: <link, or none>
 ```
 
 Write `None.` under an empty section. `Status:` moves `proposed` → `approved` (the user approved it) → `implemented`
-(folded back; add `PR: <link>` when there is one). A new area starts with a change spec only; its `SPEC.md` is created
-at fold-back.
+(folded back; `sdd:pr` adds `PR: <link>` when it opens one). `Delivery:` is set at approval: `pr` lets the build
+push the branch, open the pull or merge request and fix CI; `local` stops after the build. A new area starts with a
+change spec only; its `SPEC.md` is created at fold-back.
 
 ## Writing requirements
 

@@ -1,7 +1,7 @@
 ---
 name: build
-description: Builds an approved change spec end to end, task by task with tests first, then runs the independent spec review, folds the change back into the living SPEC.md and checks the spec files. Run it in a fresh session after /sdd:spec.
-allowed-tools: Read Grep Glob Bash(git status *) Bash(git rev-parse *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *)
+description: Builds an approved change spec end to end, task by task with tests first and one commit per task, then runs the independent spec review, folds the change back into the living SPEC.md, checks the spec files and, when the spec says Delivery pr, opens the pull or merge request and watches CI. Run it in a fresh session after /sdd:spec.
+allowed-tools: Read Grep Glob Bash(git status *) Bash(git rev-parse *) Bash(git branch *) Bash(git switch -c *) Bash(git log *) Bash(git diff *) Bash(git add *) Bash(git commit *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *)
 argument-hint: <change spec path>
 disable-model-invocation: true
 model: sonnet
@@ -10,22 +10,33 @@ effort: medium
 
 Change spec to build: $ARGUMENTS
 
-**Asking the user.** Stop and ask only for the cases listed in step 2 and for `not-in-spec` findings. Ask with
-`AskUserQuestion`: two to four concrete options, your recommendation first and marked, related questions in one call.
-Use plain text only when the options cannot be listed, or when `AskUserQuestion` is unavailable; then end the turn and
-wait. A question that closes without an answer is not an answer: never treat it as approval or as a decision.
+Run without pausing between tasks. **Asking the user.** Stop and ask only for the cases listed in step 2, for
+`not-in-spec` findings and where a step below says to ask. Ask with `AskUserQuestion`: two to four concrete options,
+your recommendation first and marked, related questions in one call. Use plain text only when the options cannot be
+listed, or when `AskUserQuestion` is unavailable; then end the turn and wait. A question that closes without an
+answer is not an answer: never treat it as approval or as a decision.
+
+Base branch, branch names, commit messages and setup follow `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/workspace.md`.
 
 ## 1. Start
 
 1. Resolve the change spec: the path above, or else the only change spec under `spec/` with `Status: approved`. If
    there is none, or several, ask which one; if there is no spec at all, tell the user to run `/sdd:spec` and stop.
-2. A change spec still at `Status: proposed` has not been approved: show its summary and ask for approval first.
-3. Read the change spec, the area's `SPEC.md` and the spec format at
-   `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/format.md`. `CLAUDE.md` is already in context; do not read it again.
-4. Use `tasks/plan.md` and `tasks/todo.md` (or `tasks/<area>/…`) only when the plan's `Source spec:` line names this
+2. A change spec still at `Status: proposed` has not been approved: show its summary and ask for approval first, with
+   the options and the effects described in section 5 of `/sdd:spec`.
+3. Read the change spec, the area's `SPEC.md`, the spec format at
+   `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/format.md` and the workspace reference. `CLAUDE.md` is already in
+   context; do not read it again.
+4. Read `Delivery:` in the change spec. If the line is missing, ask once whether to open a pull or merge request at
+   the end, and write the answer as `Delivery: pr` or `Delivery: local`.
+5. Use `tasks/plan.md` and `tasks/todo.md` (or `tasks/<area>/…`) only when the plan's `Source spec:` line names this
    change spec. If the plan is missing, write it as `/sdd:spec` describes and ask for approval once; on a mismatch, ask.
-5. Run `git status --porcelain`. Changes outside the spec and `tasks/` files: ask how to handle them before starting.
-6. Note the base for the review: `git rev-parse HEAD`.
+6. Check the workspace: `git branch --show-current`. On the base branch, create the change's branch with
+   `git switch -c` as the workspace reference names it; the build never commits to the base branch. If the project's
+   dependencies are not installed (a first check fails for that reason), run the setup from the workspace reference.
+7. Run `git status --porcelain`. Changes outside the spec and `tasks/` files: ask how to handle them before starting,
+   so per-task commits never take in unrelated work.
+8. Note the base for the review: `git rev-parse HEAD`.
 
 ## 2. Build each task
 
@@ -37,16 +48,18 @@ In dependency order, for each unchecked task in the task list:
    prove the requirements with `Verify:` checks, and propose the matching spec edit.
 2. Run the project's checks (tests, type-check, lint, build as the project defines them) and fix failures.
 3. Record which tests prove which requirement IDs, for the fold-back.
-4. Check the task off in the task list. Commit per task only when the project's instructions or the user ask for
-   commits; otherwise leave the changes uncommitted.
+4. Check the task off in the task list and commit the task: only the files it changed, staged by path, plus the task
+   list when `tasks/` is tracked, with a message in the project's convention. One task, one commit, so every task can
+   be reverted on its own.
 
 Build only what the change spec says. A new idea goes under the change spec's Deferred section, not into the code.
 Stop and ask the user when:
 
 - the change spec is ambiguous, wrong, or needs a decision it does not cover (propose the edit to the spec; build
   resumes after the user agrees);
-- a step is irreversible or outward-facing (data migrations, deletions, deploys, anything touching secrets or
-  production);
+- a step is irreversible or reaches outside the repository (data migrations, deletions, deploys, anything touching
+  secrets or production). Pushing the branch and opening the pull or merge request through `sdd:pr` is not such a
+  step when the spec says `Delivery: pr`: the approval covered it;
 - a test or check still fails after a real debugging attempt (`agent-skills:debugging-and-error-recovery` when
   available) and a second opinion: the advisor when the session has one, otherwise a subagent on `model: opus` asked
   for the root cause without editing files.
@@ -59,8 +72,8 @@ Then act on the findings:
 - `missing`, `partial` or `broken`: fix the code or tests.
 - `not-in-spec`: ask the user whether to remove the behavior or add a requirement for it.
 
-Re-run the review after the fixes. After two re-reviews that still fail, stop and report the open findings instead of
-looping.
+Commit the fixes and re-run the review. After two re-reviews that still fail, stop and report the open findings
+instead of looping.
 
 ## 4. Fold back and check
 
@@ -74,10 +87,16 @@ looping.
    Errors in other areas that this change did not touch are reported, not fixed. With `--spec-dir <dir>` the check
    follows a project that keeps specs elsewhere; it does not apply to other spec systems (OpenSpec, Spec Kit, Kiro).
 3. Run the project's checks one last time.
+4. Commit the fold-back (`SPEC.md`, the change spec at `Status: implemented`, `spec/README.md`).
 
 ## 5. Report
 
-Reply with: tasks done, requirement IDs and the tests that prove them, the review verdict, the spec check result,
-commits made (or that changes are uncommitted), and anything skipped or still open. List the Deferred ideas and ask
-which, if any, to spec next. Mention that a pull request should carry the change spec and the updated `SPEC.md`
-together.
+Reply with: tasks done, requirement IDs and the tests that prove them, the review verdict, the spec check result, the
+commits (`git log --oneline <base>..HEAD`), and anything skipped or still open. List the Deferred ideas, each one a candidate
+for a later `/sdd:spec`.
+
+## 6. Pull request
+
+With `Delivery: pr` and a passing review and spec check, invoke the `sdd:pr` skill with the change spec path. With
+`Delivery: local`, or when the build stopped with open findings, end here and say how to open it later
+(`/sdd:pr <change spec>`).

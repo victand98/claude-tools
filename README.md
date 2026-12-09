@@ -16,7 +16,7 @@ Update with `/plugin marketplace update victor-tools`, or enable auto-update in 
 | Plugin | What it does |
 |---|---|
 | [prompt-optimizer](plugins/prompt-optimizer) | Turns raw text in any language into an optimized English prompt for Claude |
-| [sdd](plugins/sdd) | Spec-driven development for any task: living specs, delta specs, lanes sized by scope and an independent spec review |
+| [sdd](plugins/sdd) | Spec-driven development for any task: living specs, delta specs, lanes sized by scope, an independent spec review, a worktree per change and a pull or merge request with CI |
 
 ## Layout
 

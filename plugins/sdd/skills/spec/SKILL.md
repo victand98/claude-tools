@@ -1,7 +1,7 @@
 ---
 name: spec
-description: Starts spec-driven work on any task. Picks a lane by scope (quick, bug, change, initiative), then writes only the spec that lane needs, a change spec (delta) with requirement IDs against the area's living spec, and asks for one approval. Use when the user asks to spec, specify, plan or scope a feature, change or bug fix, to write or retrofit a SPEC.md, or to start work on an issue with a spec.
-allowed-tools: Read Grep Glob Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *)
+description: Starts spec-driven work on any task. Picks a lane by scope (quick, bug, change, initiative), opens a git worktree for it, then writes only the spec that lane needs, a change spec (delta) with requirement IDs against the area's living spec, and asks for one approval that also covers the build, the pull or merge request and CI. Use when the user asks to spec, specify, plan or scope a feature, change or bug fix, to write or retrofit a SPEC.md, or to start work on an issue with a spec.
+allowed-tools: Read Grep Glob Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *) Bash(git status *) Bash(git log *) Bash(git branch *) Bash(git switch -c *) Bash(git fetch *) Bash(git symbolic-ref *) Bash(git rev-parse *) Bash(git check-ignore *) Bash(git worktree list *) Bash(git add *) Bash(git commit *)
 argument-hint: <task, issue or idea>
 effort: high
 ---
@@ -16,7 +16,8 @@ If the block above is empty, the request is the task the user's message describe
 
 Spec-driven work here is spec-anchored: each area of the system has one living `SPEC.md` that says what it does today,
 every change to its requirements goes through a small change spec, and the change is folded back into `SPEC.md` when
-it is built. Ceremony scales with scope: most work needs no spec file at all.
+it is built. Ceremony scales with scope: most work needs no spec file at all. The human gates are the approval of a
+change spec and the merge; everything between them runs without asking unless a stop condition below is met.
 
 While this skill is active its lanes and gates replace the per-phase gates of other spec workflows (for example
 `agent-skills:spec-driven-development`). Their planning, TDD and interview skills are still used where named below.
@@ -26,6 +27,9 @@ concrete options, your recommendation first and marked, up to four independent q
 only when an answer changes the next question. Use plain text only when the options cannot be listed, or when
 `AskUserQuestion` is unavailable; then end the turn and wait. A question that closes without an answer is not an
 answer: never treat it as approval or as a decision.
+
+**Project conventions.** Base branch, branch names, commit messages, setup and worktrees follow
+[reference/workspace.md](reference/workspace.md), which reads them from the project first.
 
 ## 1. Read the project first
 
@@ -40,24 +44,35 @@ answer: never treat it as approval or as a decision.
 
 | Lane | When | Spec written | Human gates |
 |---|---|---|---|
-| quick | Adds, changes or removes no requirement: refactor, tooling, dependency update, copy edit | none | none |
-| bug | Behavior contradicts a requirement or an obvious expectation | none, unless the fix reveals a missing or wrong requirement | none |
-| change | Adds, changes or removes requirements in one existing area | change spec + plan | one approval |
-| initiative | A new area, or requirements in several areas | interview, index rows, one change spec per area + plans | one approval |
+| quick | Adds, changes or removes no requirement: refactor, tooling, dependency update, copy edit | none | merge |
+| bug | Behavior contradicts a requirement or an obvious expectation | none, unless the fix reveals a missing or wrong requirement | merge |
+| change | Adds, changes or removes requirements in one existing area | change spec + plan | one approval, merge |
+| initiative | A new area, or requirements in several areas | interview, index rows, one change spec per area + plans | one approval, merge |
 
 Pick the lane yourself and state it in one line with the reason, before any other work. Size by scope, not by the
 number of requirements: a redesign of one page can add many requirements and still be a change. The user only
 corrects the lane. A request that bundles unrelated work becomes several pieces of work, each with its own lane.
 
-## 3. Work the lane
+For quick and bug, the same line says the work ends with a pull or merge request against the base branch: the request
+itself authorizes it, and the user can say otherwise.
+
+## 3. Open the workspace
+
+Before writing any file, create the worktree for this work as "Worktree" in the workspace reference describes: its
+own branch from the base branch, the project's setup, never a worktree reused from other work. Everything that
+follows (spec, plan, code, commits) happens inside it. A quick lane that only asked for acceptance criteria writes no
+file and needs no worktree.
+
+## 4. Work the lane
 
 **quick.** Write two to five acceptance criteria in the reply, then do the work (or stop there if the user asked only
-for a spec). Mention when the area has no `SPEC.md`; do not write one.
+for a spec). Mention when the area has no `SPEC.md`; do not write one. Run the project's checks, commit, and invoke the
+`sdd:pr` skill.
 
 **bug.** Write the current and expected behavior, and what must not change, in the reply. Reproduce the bug with a
 failing test first (`agent-skills:test-driven-development` when available), fix it, then run the project's checks.
 When the fix shows a requirement is missing or wrong, add or correct it in `SPEC.md` in the same change, with its
-`Tests:` line.
+`Tests:` line. Commit the test and the fix together, and invoke the `sdd:pr` skill.
 
 **change.**
 
@@ -68,13 +83,14 @@ When the fix shows a requirement is missing or wrong, add or correct it in `SPEC
 3. Write the change spec in `spec/<area>/changes/<slug>.md` with `Status: proposed`.
 4. Write the plan: `tasks/plan.md`, starting with the line `Source spec: <change spec path>`, and the task list in
    `tasks/todo.md`. Use `agent-skills:planning-and-task-breakdown` when available. Otherwise: tasks in dependency order,
-   each a vertical slice that leaves the system working, with the requirement IDs it covers, its acceptance criteria and
-   the command that verifies it. If `tasks/` already holds an unfinished plan for other work, ask before replacing it.
-   `tasks/` is working state: commit it only if the project already does.
+   each a vertical slice that leaves the system working and fits in one commit, with the requirement IDs it covers, its
+   acceptance criteria and the command that verifies it. If `tasks/` already holds an unfinished plan for other work,
+   ask before replacing it. `tasks/` is working state: commit it only if the project
+   already does.
 5. If the work would make a change too large to review in one sitting, split it into several change specs that each
    ship on their own, and plan the first.
 6. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py"` and fix every error in the files you wrote.
-7. Ask for approval (section 4).
+7. Ask for approval (section 5).
 
 **initiative.**
 
@@ -83,28 +99,37 @@ When the fix shows a requirement is missing or wrong, add or correct it in `SPEC
 2. Add one row per new area to `spec/README.md` with its prefix and dependencies; dependencies point one way.
 3. Write one change spec per area (a new area gets a change spec with only ADDED; its `SPEC.md` is created at
    fold-back), and a plan per area in build order. Use `tasks/<area>/plan.md` and `tasks/<area>/todo.md` when there
-   is more than one. Run the spec check as in the change lane.
+   is more than one. Run the spec check as in the change lane. All areas share this worktree and its branch and are
+   built in order; if together they are too large for one review, split the initiative.
 4. Ask for one approval covering all of them.
 
 Changes to how something looks or feels add to the approval a proposal that lists every visible change against the
 current state, with a reference for the target (mockup, screenshot or description the user gave).
 
-## 4. Approval
+## 5. Approval
 
-Reply with: the lane, the files written, a short summary of ADDED, MODIFIED and REMOVED requirements by ID, and the
-assumptions made. Then ask with `AskUserQuestion` (header `Approval`), options `Approve` and `Request changes`, and
-end the turn: no code before an approval.
+Reply with: the lane, the worktree and branch, the files written, a short summary of ADDED, MODIFIED and REMOVED
+requirements by ID, and the assumptions made. Say what approving authorizes: building the tasks with one commit each,
+pushing the branch, opening a pull or merge request against the base branch, and up to three fixes for CI failures;
+the merge stays with the user. Then ask with `AskUserQuestion` (header `Approval`), options `Approve`,
+`Approve, no PR` and `Request changes`, and end the turn: no code before an approval.
 
-An approval is the `Approve` option or an unambiguous yes. Requested edits are applied and shown again. Once approved,
-set the change spec to `Status: approved` and give the user the line to start the build in a new session, so it starts
-with a clean context, on Sonnet with Opus as advisor, and with the spec as its definition of done:
+An approval is the `Approve` or `Approve, no PR` option, or an unambiguous yes (which means `Approve`). Requested edits
+are applied and shown again. Once approved:
 
-```
-claude --model sonnet --advisor opus --effort medium "/sdd:build spec/<area>/changes/<slug>.md"
-```
+1. In each change spec set `Status: approved` and `Delivery: pr` (`Approve`) or `Delivery: local` (`Approve, no PR`).
+   The build reads this line, so the decision survives the new session.
+2. Commit the change specs, any `SPEC.md` retrofit and `spec/README.md`, following the commit conventions.
+3. Give the user the line that starts the build in a new session inside the worktree, so it starts with a clean
+   context, on Sonnet with Opus as advisor, and with the spec as its definition of done:
 
-Add that `--model` and `--effort` apply to that session only, and that `/clear` then `/sdd:build <path>` in this
-session also works, on this session's model.
+   ```
+   cd <worktree path> && claude --model sonnet --advisor opus --effort medium "/sdd:build spec/<area>/changes/<slug>.md"
+   ```
+
+Add that the flags apply to that session only and that it keeps the user's permission mode: in auto mode the build
+runs to the pull request without permission prompts. `/clear` then `/sdd:build <path>` in this session also works,
+on this session's model.
 
 ## Requirements
 

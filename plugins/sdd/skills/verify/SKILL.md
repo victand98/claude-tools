@@ -8,8 +8,10 @@ argument-hint: [base ref] [change spec or SPEC.md path]
 Arguments: $ARGUMENTS
 
 1. Resolve the inputs:
-   - Base ref: the argument, else `git merge-base HEAD <default branch>` (the default branch from
-     `git symbolic-ref --short refs/remotes/origin/HEAD`, else `main` or `master`).
+   - Base ref: the argument, else `git merge-base HEAD <base branch>`, with the base branch as "Base branch" in
+     `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/workspace.md` defines it (the integration branch the project names,
+     else the remote's default branch from `git symbolic-ref --short refs/remotes/origin/HEAD`, else `main` or
+     `master`).
    - Spec: the path given, else the change specs under `spec/` that are not `Status: implemented` and that the diff's
      files belong to, plus the `SPEC.md` of each area involved. If none can be found, ask the user for the spec or the
      acceptance criteria to check against.

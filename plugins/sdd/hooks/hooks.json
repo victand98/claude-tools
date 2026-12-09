@@ -1,0 +1,17 @@
+{
+  "description": "Blocks force-pushes and pull or merge request merges in Bash commands",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/git_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
