@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/victand98/claude-tools/compare/sdd--v0.2.1...sdd--v0.3.0) (2026-12-09)
+
+
+### Features
+
+* **sdd:** manage board tickets through the connected tracker ([#14](https://github.com/victand98/claude-tools/issues/14)) ([ee08ee6](https://github.com/victand98/claude-tools/commit/ee08ee63db5fe37deb81523c14b0e7d8c41f6a4d))
+
 ## [0.2.1](https://github.com/victand98/claude-tools/compare/sdd--v0.2.0...sdd--v0.2.1) (2026-12-09)
 
 
