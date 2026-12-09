@@ -47,8 +47,10 @@ parallel. Create it before writing any file:
 1. In the main checkout, run `git status --porcelain`. If there are uncommitted changes that look like part of this
    request, say that a new worktree will not contain them and ask whether to go on without them or stop so the user
    can commit them.
-2. If `git check-ignore -q .claude/worktrees/` fails, append `.claude/worktrees/` to
-   `$(git rev-parse --git-common-dir)/info/exclude`: local to this clone, shared by its worktrees, never committed.
+2. If `git check-ignore -q .claude/worktrees/probe` fails, run
+   `mkdir -p .claude/worktrees && printf '*\n' > .claude/worktrees/.gitignore`. That file ignores the worktrees and
+   itself, so it touches no tracked file and is never committed; Claude Code protects `.git` and most of `.claude`
+   from writes, but not `.claude/worktrees/`.
 3. `git fetch origin <base>` when there is a remote.
 4. `EnterWorktree` with the name `<slug>`. If a worktree with that name already exists, pick another name: a worktree
    is never reused for other work.
@@ -65,8 +67,9 @@ uncommitted changes, otherwise ask. Outside a git repository, work in place, wit
 A worktree created this way is not removed on its own. After the pull request is merged, the user runs:
 
 ```
-cd <main checkout> && git worktree remove <worktree path> && git branch -D <branch>
+cd <main checkout> && (git worktree unlock <worktree path> 2>/dev/null; git worktree remove <worktree path>) && git branch -D <branch>
 ```
 
-`<main checkout>` is the first path in `git worktree list`. Put the project's own teardown command, if it names one,
+`<main checkout>` is the first path in `git worktree list`. The unlock step covers worktrees that a session run with
+`-p` leaves locked. Put the project's own teardown command, if it names one,
 before `cd <main checkout>`.

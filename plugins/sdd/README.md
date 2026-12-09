@@ -15,7 +15,8 @@ project's `CLAUDE.md`, `AGENTS.md`, contributing guide or files, with defaults o
 Specs are written in the project's or user's language; the markers the skills read stay in English. When a project
 already uses OpenSpec, Spec Kit or Kiro, their files and format are kept.
 
-It needs `git` and `python3` (standard library only) for the spec check and the git guard hook. Pull requests need the GitHub CLI (`gh`)
+It needs `git` and `python3` (standard library only) for the spec check and the git guard hook; on Windows, `python3`
+must be on the `PATH`. Pull requests need the GitHub CLI (`gh`)
 and merge requests the GitLab CLI (`glab`), signed in; on other hosts, or without them, it pushes the branch and
 leaves the last step to you. It stores nothing outside the project: specs go in `spec/`, working plans in `tasks/`,
 and each piece of work in its own git worktree under `.claude/worktrees/`. Skills from the `agent-skills` plugin are
@@ -141,7 +142,7 @@ spec/README.md                  index of areas
 spec/<area>/SPEC.md             living spec
 spec/<area>/changes/<slug>.md   change spec, Status: proposed → approved → implemented; Delivery: pr or local
 tasks/plan.md, tasks/todo.md    working plan for the change being built
-.claude/worktrees/<slug>/       the worktree for one piece of work (ignored locally through .git/info/exclude)
+.claude/worktrees/<slug>/       the worktree for one piece of work (ignored by .claude/worktrees/.gitignore)
 ```
 
 Format and writing rules: [skills/spec/reference/format.md](skills/spec/reference/format.md). Workspace and project
