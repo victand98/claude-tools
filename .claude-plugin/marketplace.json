@@ -15,7 +15,7 @@
     {
       "name": "sdd",
       "source": "./plugins/sdd",
-      "description": "Spec-driven development for any task: living specs, delta specs, lanes sized by scope and an independent spec review"
+      "description": "Spec-driven development for any task: living specs, delta specs, lanes sized by scope, an independent spec review, a worktree per change and a pull or merge request with CI"
     }
   ]
 }

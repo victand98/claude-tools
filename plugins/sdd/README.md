@@ -1,20 +1,26 @@
 # sdd
 
-Spec-driven development for any task: living specs, delta specs, lanes sized by scope and an independent spec review.
+Spec-driven development for any task: living specs, delta specs, lanes sized by scope, an independent spec review, a
+worktree per change and a pull or merge request with CI.
 
 Each area of a project keeps one living `SPEC.md` that says what it does today, in requirements with stable IDs that
 name the tests proving them. A change to those requirements is written as a small change spec (ADDED, MODIFIED,
-REMOVED, unchanged behavior), approved once, built in a fresh session, checked by a read-only reviewer and folded back
-into `SPEC.md`. Work that changes no requirement gets no spec file.
+REMOVED, unchanged behavior), approved once, built in a fresh session with one commit per task, checked by a
+read-only reviewer, folded back into `SPEC.md` and delivered as a pull or merge request whose CI the agent watches and
+fixes. Work that changes no requirement gets no spec file. The human gates are the approval and the merge.
 
-It works in any project and for any kind of task (code, docs, infrastructure, data). Specs are written in the
-project's or user's language; the markers the check script reads stay in English. When a project already uses
-OpenSpec, Spec Kit or Kiro, their files and format are kept.
+It works in any project and for any kind of task (code, docs, infrastructure, data). It assumes no language, package
+manager, git host, branching model or CI: base branch, branch names, commit messages and setup come from the
+project's `CLAUDE.md`, `AGENTS.md`, contributing guide or files, with defaults only when the project says nothing.
+Specs are written in the project's or user's language; the markers the skills read stay in English. When a project
+already uses OpenSpec, Spec Kit or Kiro, their files and format are kept.
 
-It needs `git` and, for the spec check, `python3` (standard library only). It uses no external services or
-credentials and stores nothing outside the project: specs go in `spec/`, working plans and the review diff in
-`tasks/`. Skills from the `agent-skills` plugin are used for planning, TDD and interviews when installed; without it,
-short built-in instructions apply.
+It needs `git` and `python3` (standard library only) for the spec check and the git guard hook; on Windows, `python3`
+must be on the `PATH`. Pull requests need the GitHub CLI (`gh`)
+and merge requests the GitLab CLI (`glab`), signed in; on other hosts, or without them, it pushes the branch and
+leaves the last step to you. It stores nothing outside the project: specs go in `spec/`, working plans in `tasks/`,
+and each piece of work in its own git worktree under `.claude/worktrees/`. Skills from the `agent-skills` plugin are
+used for planning, TDD, debugging and interviews when installed; without it, short built-in instructions apply.
 
 ## Install
 
@@ -26,41 +32,46 @@ short built-in instructions apply.
 ## Quick start
 
 1. Ask for the work: `/sdd:spec add partial refunds to invoices`, or ask in chat to spec it. The agent reads the
-   project, picks a lane and says why. A quick change or a bug is done right there; a change or an initiative goes on.
+   project, picks a lane and says why, and opens a worktree with its own branch from the base branch. A quick change
+   or a bug is done right there and ends in a pull request; a change or an initiative goes on.
 2. Answer the questions it asks with options, only for what the code cannot tell it.
 3. Review the files it writes (`spec/<area>/SPEC.md`, the change spec, `tasks/plan.md`, `tasks/todo.md`) and pick
-   `Approve` or `Request changes`.
-4. Paste the line it gives into a terminal to build in a new session:
+   `Approve`, `Approve, no PR` or `Request changes`. Approving also authorizes the commits, the push, the pull or merge
+   request and up to three CI fixes.
+4. Paste the line it gives into a terminal to build in a new session inside the worktree:
 
    ```
-   claude --model sonnet --advisor opus --effort medium "/sdd:build spec/billing/changes/142-refunds.md"
+   cd .claude/worktrees/142-refunds && claude --model sonnet --advisor opus --effort medium "/sdd:build spec/billing/changes/142-refunds.md"
    ```
 
-   It builds task by task with tests first, runs the reviewer, fixes what it finds, folds the change into `SPEC.md`,
-   runs the spec check and reports. It stops only for an ambiguous spec, an irreversible step or a failure it cannot
-   fix.
-5. Open a pull request with the code, the change spec and the updated `SPEC.md`.
+   It builds task by task with tests first and a commit per task, runs the reviewer, fixes what it finds, folds the
+   change into `SPEC.md`, runs the spec check, opens the pull or merge request, watches CI and fixes failures caused
+   by the change. It stops only for an ambiguous spec, an irreversible step or a failure it cannot fix.
+5. Review and merge the pull request, then run the cleanup line it printed to remove the worktree and branch.
 
-Run `/sdd:verify [base] [spec]` at any time to check a diff against its spec without changing files.
+Run `/sdd:verify [base] [spec]` at any time to check a diff against its spec without changing files, and
+`/sdd:pr [spec]` to open the pull or merge request for work built without it.
 
 ## Usage
 
 | Command | What it does |
 |---|---|
-| `/sdd:spec <task or issue>` | Picks the lane, writes the spec that lane needs and asks for one approval |
-| `/sdd:build <change spec>` | In a fresh session: builds task by task with tests first, reviews with `verify`, folds back, checks |
+| `/sdd:spec <task or issue>` | Picks the lane, opens a worktree, writes the spec that lane needs and asks for one approval |
+| `/sdd:build <change spec>` | In a fresh session: builds task by task with tests first and a commit each, reviews with `verify`, folds back, checks, then runs `pr` |
 | `/sdd:verify [base] [spec]` | Runs the read-only `spec-reviewer` on the diff and returns a verdict per requirement |
+| `/sdd:pr [change spec]` | Pushes the branch, opens the pull or merge request, watches CI and fixes failures caused by the change, up to three times; never merges |
 
-`spec` and `verify` also load when you ask in chat to spec a change or to check work against its spec.
+`spec`, `verify` and `pr` also load when you ask in chat to spec a change, to check work against its spec or to open
+its pull request.
 
 ### Lanes
 
-| Lane | When | Spec | Gates |
+| Lane | When | Spec | Human gates |
 |---|---|---|---|
-| quick | No requirement changes | Acceptance criteria in the reply | None |
-| bug | Contradicts a requirement or an obvious expectation | Failing test first; `SPEC.md` edited only if a requirement was missing | None |
-| change | Requirements in one existing area | Change spec + plan | One approval |
-| initiative | New area or several areas | Interview, change spec per area + plans | One approval |
+| quick | No requirement changes | Acceptance criteria in the reply | Merge |
+| bug | Contradicts a requirement or an obvious expectation | Failing test first; `SPEC.md` edited only if a requirement was missing | Merge |
+| change | Requirements in one existing area | Change spec + plan | One approval, merge |
+| initiative | New area or several areas | Interview, change spec per area + plans | One approval, merge |
 
 The agent picks the lane and says why; correct it if it is wrong.
 
@@ -73,24 +84,69 @@ questions; a question that times out never counts as approval.
 |---|---|---|
 | `spec` | the session's model | `high` for the turn it runs in |
 | `build` | `sonnet`, with `opus` as advisor when started from the approval line | `medium` |
+| `pr` | the session's model | the session's |
 | `spec-reviewer` | `sonnet` | `high` |
 
-After approval, `spec` gives a line that starts the build in a new session:
-`claude --model sonnet --advisor opus --effort medium "/sdd:build <change spec>"`. The flags apply to that session only.
-A skill's `model` and `effort` apply only to the turn it runs in, so `/sdd:build` typed in an existing session runs its
-first turn on Sonnet and later turns on the session's model. When a build is stuck after debugging, it asks the advisor
-or an Opus subagent for the root cause before asking you.
+The flags in the approval line apply to that session only. A skill's `model` and `effort` apply only to the turn it
+runs in, so `/sdd:build` typed in an existing session runs its first turn on Sonnet and later turns on the session's
+model. When a build is stuck after debugging, it asks the advisor or an Opus subagent for the root cause before
+asking you.
+
+### Autonomy and permissions
+
+The skills decide when to stop and ask; Claude Code's permission mode decides which commands need your approval. The
+build runs to the pull request without prompts in [auto mode](https://code.claude.com/docs/en/permission-modes),
+the default starting mode of interactive sessions in recent versions; the approval line keeps whatever mode you use.
+
+The plugin ships a `PreToolUse` hook (`hooks/hooks.json`, `scripts/git_guard.py`) that denies force-pushes
+(`--force`, `-f`, `--force-with-lease`, `+<refspec>`), `gh pr merge`, `glab mr merge` and `glab mr create
+--auto-merge` in Bash commands. It applies to every session while the plugin is enabled, not only to sdd work, and it
+lets every other command through to the normal permission flow.
+
+A plugin cannot ship permission rules, and auto mode allows pushing to any branch of the repository, the default
+branch included. The skills never push to the base branch; to enforce that too, add `deny` rules to the project's or
+your own `settings.json`, adapted to your branch names:
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push * main)",
+      "Bash(git push * main:*)"
+    ]
+  }
+}
+```
+
+Each worktree starts with the tracked files only. The agent runs the project's setup command, or infers one from the
+lockfile; list ignored files every worktree needs, such as `.env`, in a `.worktreeinclude` file
+([worktrees](https://code.claude.com/docs/en/worktrees)).
+
+[`/goal`](https://code.claude.com/docs/en/goal) is optional. The build already has its own definition of done, and
+`/sdd:build` runs only when you type it, so it cannot be started from inside a goal. If a build ends before its pull
+request without a question pending, type a goal in that session to keep it going; the evaluator is a small model that
+reads only the transcript, so name checks whose output the session shows:
+
+```
+/goal Every task in tasks/todo.md is checked; spec_check.py --strict and the project's checks exit 0 with their output shown; the spec review shows Verdict: pass; the pull request is open and its checks are green, or a question to the user is pending. Stop after 60 turns.
+```
+
+On GitHub, typing `/steward` after the pull request opens keeps watching review comments and CI for up to seven days
+([`/ship` and `/steward`](https://code.claude.com/docs/en/ship-command)); its watch can merge in the cases that page
+lists.
 
 ### Files
 
 ```
 spec/README.md                  index of areas
 spec/<area>/SPEC.md             living spec
-spec/<area>/changes/<slug>.md   change spec, Status: proposed → approved → implemented
+spec/<area>/changes/<slug>.md   change spec, Status: proposed → approved → implemented; Delivery: pr or local
 tasks/plan.md, tasks/todo.md    working plan for the change being built
+.claude/worktrees/<slug>/       the worktree for one piece of work (ignored by .claude/worktrees/.gitignore)
 ```
 
-Format and writing rules: [skills/spec/reference/format.md](skills/spec/reference/format.md).
+Format and writing rules: [skills/spec/reference/format.md](skills/spec/reference/format.md). Workspace and project
+conventions: [skills/spec/reference/workspace.md](skills/spec/reference/workspace.md).
 
 ### Spec check
 
