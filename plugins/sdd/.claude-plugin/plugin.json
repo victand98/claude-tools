@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sdd",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Spec-driven development for any task: living specs, delta specs, lanes sized by scope, an independent spec review, a worktree per change and a pull or merge request with CI",
   "author": {
     "name": "Víctor Andrés Rojas",

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/victand98/claude-tools/compare/sdd--v0.2.0...sdd--v0.2.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **sdd:** remove the git guard hook so /steward and /ship can start ([#11](https://github.com/victand98/claude-tools/issues/11)) ([f1e0a05](https://github.com/victand98/claude-tools/commit/f1e0a05ba114169527ada07729afb25d000141e5))
+
 ## [0.2.0](https://github.com/victand98/claude-tools/compare/sdd--v0.1.0...sdd--v0.2.0) (2026-12-09)
 
 
