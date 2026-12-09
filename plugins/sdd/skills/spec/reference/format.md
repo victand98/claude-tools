@@ -67,7 +67,7 @@ the area when it grows past that.
 Status: proposed
 Delivery: pr
 Lane: change
-Issue: <link, or none>
+Issue: <ticket key or URL, several separated by commas, or none>
 
 ## Objective
 
@@ -97,13 +97,14 @@ Issue: <link, or none>
 
 ## Deferred
 
-<Ideas raised during this change that are not part of it, one line each.>
+<Ideas raised during this change that are not part of it, one line each, followed by `→ <ticket key>` once filed.>
 ```
 
 Write `None.` under an empty section. `Status:` moves `proposed` → `approved` (the user approved it) → `implemented`
 (folded back; `sdd:pr` adds `PR: <link>` when it opens one). `Delivery:` is set at approval: `pr` lets the build
 push the branch, open the pull or merge request and fix CI; `local` stops after the build. A new area starts with a
-change spec only; its `SPEC.md` is created at fold-back.
+change spec only; its `SPEC.md` is created at fold-back. `Issue:` names the tickets the change covers on the
+project's board ([board.md](board.md)); it is optional and not checked by `spec_check.py`.
 
 ## Writing requirements
 

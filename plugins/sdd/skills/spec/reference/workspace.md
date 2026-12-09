@@ -20,7 +20,8 @@ else `main` or `master`. Without a remote, the local default branch.
 
 The project's convention, else one recent branch name read from `git branch -r` as a model, else `<type>/<slug>`,
 where `<type>` is `feat`, `fix`, `chore` or `docs` and `<slug>` is the change spec's slug (`142-refunds`) or a short
-kebab-case name for the task.
+kebab-case name for the task. With a ticket known when the worktree opens, the default slug starts with its key as the board writes it
+(`feat/ENG-142-refunds`), so the board's git integration links the branch; see `board.md`.
 
 ## Commit messages
 

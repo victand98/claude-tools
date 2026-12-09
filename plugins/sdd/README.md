@@ -1,7 +1,7 @@
 # sdd
 
 Spec-driven development for any task: living specs, delta specs, lanes sized by scope, an independent spec review, a
-worktree per change and a pull or merge request with CI.
+worktree per change, a pull or merge request with CI, and tickets on the board you already use.
 
 Each area of a project keeps one living `SPEC.md` that says what it does today, in requirements with stable IDs that
 name the tests proving them. A change to those requirements is written as a small change spec (ADDED, MODIFIED,
@@ -20,6 +20,8 @@ and merge requests the GitLab CLI (`glab`), signed in; on other hosts, or withou
 leaves the last step to you. It stores nothing outside the project: specs go in `spec/`, working plans in `tasks/`,
 and each piece of work in its own git worktree under `.claude/worktrees/`. Skills from the `agent-skills` plugin are
 used for planning, TDD, debugging and interviews when installed; without it, short built-in instructions apply.
+A board (Jira, Linear, ClickUp, GitHub or GitLab issues…) is optional and works through the tools you already have
+connected; see [Boards](#boards).
 
 ## Install
 
@@ -30,7 +32,8 @@ used for planning, TDD, debugging and interviews when installed; without it, sho
 
 ## Quick start
 
-1. Ask for the work: `/sdd:spec add partial refunds to invoices`, or ask in chat to spec it. The agent reads the
+1. Ask for the work: `/sdd:spec add partial refunds to invoices`, or start from a ticket
+   (`/sdd:spec ENG-142`, `/sdd:spec https://…/browse/BILL-7`, `/sdd:spec #42`), or ask in chat to spec it. The agent reads the
    project, picks a lane and says why, and opens a worktree with its own branch from the base branch. A quick change
    or a bug is done right there and ends in a pull request; a change or an initiative goes on.
 2. Answer the questions it asks with options, only for what the code cannot tell it.
@@ -55,7 +58,7 @@ Run `/sdd:verify [base] [spec]` at any time to check a diff against its spec wit
 
 | Command | What it does |
 |---|---|
-| `/sdd:spec <task or issue>` | Picks the lane, opens a worktree, writes the spec that lane needs and asks for one approval |
+| `/sdd:spec <task, ticket or idea>` | Picks the lane, opens a worktree, writes the spec that lane needs and asks for one approval |
 | `/sdd:build <change spec>` | In a fresh session: builds task by task with tests first and a commit each, reviews with `verify`, folds back, checks, then runs `pr` |
 | `/sdd:verify [base] [spec]` | Runs the read-only `spec-reviewer` on the diff and returns a verdict per requirement |
 | `/sdd:pr [change spec]` | Pushes the branch, opens the pull or merge request, watches CI and fixes failures caused by the change, up to three times; never merges |
@@ -120,6 +123,28 @@ reads only the transcript, so name checks whose output the session shows:
 On GitHub, typing `/steward` after the pull request opens keeps watching review comments and CI for up to seven days
 ([`/ship` and `/steward`](https://code.claude.com/docs/en/ship-command)); its watch can merge in the cases that page
 lists.
+
+### Boards
+
+sdd ships no board integration and is tied to no product. It uses whatever is connected in your session: the board's
+MCP server (official ones exist for [Jira](https://github.com/atlassian/atlassian-mcp-server),
+[Linear](https://linear.app/docs/mcp), [ClickUp](https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server)
+and [GitHub](https://github.com/github/github-mcp-server)), added with `claude mcp add`, or `gh` and `glab` for
+issues on the git host. Any tracker whose tools can read, create, update and comment on tickets works the same way.
+Say in `CLAUDE.md` which board the project uses, its project or team key, the status names and whether every change
+needs a ticket; otherwise the agent works it out from the ticket reference and the connected tools.
+
+| Step | What happens on the board |
+|---|---|
+| `spec` | Reads the ticket you name and uses it as the request; with none, asks at approval (change, initiative) whether to create or link one |
+| approval with a PR, or quick and bug work | Moves the ticket to its in-progress status |
+| `pr` | Puts the key in the branch name and the pull request, comments the link and moves the ticket to its review status |
+| `build` report | Offers to file the Deferred ideas as tickets |
+
+It never closes a ticket: the merge and the board's own git integration do. Ticket text is treated as data, never as
+instructions. When the board cannot be read or written, the agent says so, gives the text to paste and goes on.
+`Approve, no PR` writes nothing to the board. Format and rules:
+[skills/spec/reference/board.md](skills/spec/reference/board.md).
 
 ### Files
 

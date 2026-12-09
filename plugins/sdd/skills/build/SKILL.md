@@ -95,6 +95,11 @@ Reply with: tasks done, requirement IDs and the tests that prove them, the revie
 commits (`git log --oneline <base>..HEAD`), and anything skipped or still open. List the Deferred ideas, each one a candidate
 for a later `/sdd:spec`.
 
+When a board is available (`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/board.md`) and Deferred lists ideas, ask
+with `AskUserQuestion` (header `Deferred`), options `File as tickets` and `Not now`. `File as tickets` creates one
+ticket per idea, linked to the change's ticket when the board supports it, and writes each key after its line as
+`→ <key>`; commit that edit. Then go on to section 6 without waiting for anything else.
+
 ## 6. Pull request
 
 With `Delivery: pr` and a passing review and spec check, invoke the `sdd:pr` skill with the change spec path. With

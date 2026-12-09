@@ -1,14 +1,15 @@
 ---
 name: pr
 description: Opens the pull request (GitHub) or merge request (GitLab) for spec-driven work, watches CI and fixes failures caused by the change, up to three times; never merges. Pushes the branch only, with a command to finish by hand, on other hosts or without their CLI. Use after /sdd:build or a quick or bug lane of /sdd:spec, or when the user asks to open a pull or merge request for a change spec.
-allowed-tools: Read Grep Glob Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git rev-parse *) Bash(git symbolic-ref *) Bash(git remote get-url *) Bash(git worktree list *) Bash(git add *) Bash(git commit *) Bash(gh auth status *) Bash(gh pr view *) Bash(gh pr checks *) Bash(gh run view *) Bash(glab auth status *) Bash(glab mr view *) Bash(glab ci status *) Bash(glab ci trace *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *)
+allowed-tools: Read Grep Glob Bash(git status *) Bash(git log *) Bash(git diff *) Bash(git rev-parse *) Bash(git symbolic-ref *) Bash(git remote get-url *) Bash(git worktree list *) Bash(git add *) Bash(git commit *) Bash(gh auth status *) Bash(gh pr view *) Bash(gh pr checks *) Bash(gh run view *) Bash(glab auth status *) Bash(glab mr view *) Bash(glab ci status *) Bash(glab ci trace *) Bash(gh issue view *) Bash(glab issue view *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *)
 argument-hint: [change spec path]
 ---
 
 Arguments: $ARGUMENTS
 
 Base branch, branch names, commit messages and cleanup follow
-`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/workspace.md`.
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/workspace.md`; tickets follow
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/board.md`.
 
 **Never** force-push, push to the base branch, merge, approve or turn on auto-merge: the merge is the user's.
 
@@ -16,12 +17,14 @@ Base branch, branch names, commit messages and cleanup follow
 
 Go on without asking when any of these holds: the change spec says `Delivery: pr`; this follows a quick or bug lane
 of `/sdd:spec`; or the user asked in this conversation to open the pull or merge request. A change spec with
-`Delivery: local`, or none of the above: ask once with `AskUserQuestion` (options `Open it`, `Not now`).
+`Delivery: local`, or none of the above: ask once with `AskUserQuestion` (options `Open it`, `Not now`). The same
+authorization covers moving the ticket and commenting on it.
 
 ## 2. Prepare
 
 1. Resolve the inputs: the change spec (the path given, else the change spec this branch adds or modifies under
-   `spec/`, else none for quick and bug work); the base branch; the current branch. On the base branch, stop: the work
+   `spec/`, else none for quick and bug work); the ticket (the change spec's `Issue:` line, else the one the quick or
+   bug work started from, else none); the base branch; the current branch. On the base branch, stop: the work
    belongs on its own branch (`/sdd:spec` or `/sdd:build` creates it).
 2. `git status --porcelain` must show nothing outside `tasks/`. Uncommitted changes that belong to this work: commit
    them in the project's convention. Anything else: ask.
@@ -43,10 +46,11 @@ From `git remote get-url origin`:
 1. If one is already open for this branch (`gh pr view --json url,number` or `glab mr view`), reuse it and go to
    section 5 after pushing.
 2. Title: the project's convention for pull request titles (some projects lint them), else the convention for commit
-   messages, summarizing the whole change.
+   messages, summarizing the whole change. With a ticket, include its key where the convention allows, so the
+   board's git integration links it.
 3. Body, written to `tasks/pr-body.md`: the project's template when there is one (`.github/pull_request_template.md`,
    `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/`, `.gitlab/merge_request_templates/`), filled
-   in. Otherwise: the objective; the lane; the change spec path; ADDED, MODIFIED and REMOVED requirement IDs; the
+   in. With a ticket, its key or URL as the board reference's "Linking" describes. Otherwise: the objective; the lane; the change spec path; ADDED, MODIFIED and REMOVED requirement IDs; the
    review verdict; the checks run and their results; the Deferred ideas. For quick and bug work: what changed, why,
    and the checks run.
 4. Push the branch: `git push -u origin <branch>`.
@@ -55,6 +59,8 @@ From `git remote get-url origin`:
    - GitLab: `glab mr create --source-branch <branch> --target-branch <base> --title "<title>" --description-file tasks/pr-body.md --yes`
 6. Delete `tasks/pr-body.md`.
 7. With a change spec, add `PR: <url>` under its `Status:` line, commit it and push.
+8. With a ticket, comment the pull or merge request URL on it and move it to `in review`, as the board reference
+   describes. A failure there is reported and does not stop this skill.
 
 ## 5. Watch CI
 
@@ -85,7 +91,9 @@ After three pushed fixes that still fail, stop and report the failing checks wit
 
 ## 7. Report
 
-Reply with: the pull or merge request URL, the CI result per check, the fixes pushed, and anything still open. When
+Reply with: the pull or merge request URL, the CI result per check, the fixes pushed, the ticket and its status (or
+the comment and status to set by hand when the board could not be written; for quick and bug work with no ticket on a
+board, that one can be created), and anything still open. When
 the work is in a linked worktree, give the cleanup line from the workspace reference, to run after the merge. On
 GitHub, mention that typing `/steward` keeps watching review comments and CI for up to seven days, and that its watch
 can merge in the cases its documentation lists.
