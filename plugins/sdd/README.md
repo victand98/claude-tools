@@ -15,8 +15,7 @@ project's `CLAUDE.md`, `AGENTS.md`, contributing guide or files, with defaults o
 Specs are written in the project's or user's language; the markers the skills read stay in English. When a project
 already uses OpenSpec, Spec Kit or Kiro, their files and format are kept.
 
-It needs `git` and `python3` (standard library only) for the spec check and the git guard hook; on Windows, `python3`
-must be on the `PATH`. Pull requests need the GitHub CLI (`gh`)
+It needs `git` and, for the spec check, `python3` (standard library only). Pull requests need the GitHub CLI (`gh`)
 and merge requests the GitLab CLI (`glab`), signed in; on other hosts, or without them, it pushes the branch and
 leaves the last step to you. It stores nothing outside the project: specs go in `spec/`, working plans in `tasks/`,
 and each piece of work in its own git worktree under `.claude/worktrees/`. Skills from the `agent-skills` plugin are
@@ -98,25 +97,12 @@ The skills decide when to stop and ask; Claude Code's permission mode decides wh
 build runs to the pull request without prompts in [auto mode](https://code.claude.com/docs/en/permission-modes),
 the default starting mode of interactive sessions in recent versions; the approval line keeps whatever mode you use.
 
-The plugin ships a `PreToolUse` hook (`hooks/hooks.json`, `scripts/git_guard.py`) that denies force-pushes
-(`--force`, `-f`, `--force-with-lease`, `+<refspec>`), `gh pr merge`, `glab mr merge` and `glab mr create
---auto-merge` in Bash commands. It applies to every session while the plugin is enabled, not only to sdd work, and it
-lets every other command through to the normal permission flow.
-
-A plugin cannot ship permission rules, and auto mode allows pushing to any branch of the repository, the default
-branch included. The skills never push to the base branch; to enforce that too, add `deny` rules to the project's or
-your own `settings.json`, adapted to your branch names:
-
-```json
-{
-  "permissions": {
-    "deny": [
-      "Bash(git push * main)",
-      "Bash(git push * main:*)"
-    ]
-  }
-}
-```
+The skills never push to the base branch, force-push or merge. Claude Code backs that up: auto mode blocks
+force-pushes and merging a pull request no person approved, manual mode asks before such commands, and during a
+`/steward` or `/ship` watch Claude Code itself blocks merging, approving, auto-merge and force-pushing. Auto mode does
+allow pushing to any branch, the default branch included. A plugin cannot ship permission rules, and the plugin ships
+no hook: any plugin with a `PreToolUse` hook on shell commands stops `/steward` and `/ship` from starting. To enforce
+more, add `deny` rules to your own settings; a rule that denies every `git push` also stops a watch from starting.
 
 Each worktree starts with the tracked files only. The agent runs the project's setup command, or infers one from the
 lockfile; list ignored files every worktree needs, such as `.env`, in a `.worktreeinclude` file
