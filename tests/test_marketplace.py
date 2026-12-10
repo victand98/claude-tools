@@ -15,7 +15,7 @@ class MarketplaceTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name) / "repository"
-        shutil.copytree(REPOSITORY_ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        shutil.copytree(REPOSITORY_ROOT, self.root, ignore=shutil.ignore_patterns(".git", ".codegraph", "__pycache__"))
 
     def test_new_plugin_passes_every_check(self):
         marketplace.create_plugin(self.root, "sample-plugin", "A sample plugin")

@@ -22,11 +22,8 @@ change spec and the merge; everything between them runs without asking unless a 
 While this skill is active its lanes and gates replace the per-phase gates of other spec workflows (for example
 `agent-skills:spec-driven-development`). Their planning, TDD and interview skills are still used where named below.
 
-**Asking the user.** Ask only what the code, tests and docs cannot answer. Ask with `AskUserQuestion`: two to four
-concrete options, your recommendation first and marked, up to four independent questions in one call, one at a time
-only when an answer changes the next question. Use plain text only when the options cannot be listed, or when
-`AskUserQuestion` is unavailable; then end the turn and wait. A question that closes without an answer is not an
-answer: never treat it as approval or as a decision.
+**Asking the user.** Questions and decisions follow [reference/asking.md](reference/asking.md). Code follows
+[reference/code.md](reference/code.md).
 
 **Project conventions.** Base branch, branch names, commit messages, setup and worktrees follow
 [reference/workspace.md](reference/workspace.md), which reads them from the project first.

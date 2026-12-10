@@ -79,8 +79,8 @@ Read the failing log: on GitHub `gh run view <run id> --log-failed`, with the ru
 is not a CI job (an external service): report its link. Then:
 
 - **Caused by the change** (a test, lint, type, build or spec check failure in code this branch touches): reproduce it
-  locally with the same command, fix the root cause (`agent-skills:debugging-and-error-recovery` when available) and
-  run the project's checks. If the fix changes behavior a requirement covers, invoke `sdd:verify` again. Commit, push
+  locally with the same command, fix the root cause as `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/code.md`
+  describes (`agent-skills:debugging-and-error-recovery` when available) and run the project's checks. If the fix changes behavior a requirement covers, invoke `sdd:verify` again. Commit, push
   and watch again.
 - **Not caused by the change** (it also fails on the base branch, or it is infrastructure, a timeout, a flaky test, a
   missing secret or permission): change no code. Report the evidence and ask whether to re-run the failed jobs.
