@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/victand98/claude-tools/compare/sdd--v0.3.0...sdd--v0.4.0) (2026-12-10)
+
+
+### Features
+
+* **sdd:** apply code-quality and decision rules in the flow ([#16](https://github.com/victand98/claude-tools/issues/16)) ([48df21c](https://github.com/victand98/claude-tools/commit/48df21cb056dc4bb46dc18a02a3d8a34ebbc8e3c))
+
 ## [0.3.0](https://github.com/victand98/claude-tools/compare/sdd--v0.2.1...sdd--v0.3.0) (2026-12-09)
 
 
