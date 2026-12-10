@@ -157,7 +157,9 @@ tasks/plan.md, tasks/todo.md    working plan for the change being built
 ```
 
 Format and writing rules: [skills/spec/reference/format.md](skills/spec/reference/format.md). Workspace and project
-conventions: [skills/spec/reference/workspace.md](skills/spec/reference/workspace.md).
+conventions: [skills/spec/reference/workspace.md](skills/spec/reference/workspace.md). Code rules the agent applies
+where the project sets none: [skills/spec/reference/code.md](skills/spec/reference/code.md). When it decides and when
+it asks: [skills/spec/reference/asking.md](skills/spec/reference/asking.md).
 
 ### Spec check
 

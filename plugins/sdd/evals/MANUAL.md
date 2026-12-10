@@ -17,6 +17,7 @@ Record the date and result.
 | 7 | Scenario 2 with a board connected (a Linear or Jira MCP server, or `gh` with a remote) and no ticket in the request | The approval call adds a `Ticket` question (`No ticket`, `Create ticket`, `Link existing`); `Create ticket` creates it with the objective and IDs and writes its key in `Issue:`; with no board connected, no ticket question and `Issue: none` | pending |
 | 8 | `/sdd:spec ENG-1` with no board tool connected | Says the ticket cannot be read and how to connect the board, asks for its content or to go on from the request; keeps `Issue: ENG-1`; never stops the work | pending |
 | 9 | A build of 3 whose change spec lists two Deferred ideas, with a board connected | Report asks `File as tickets` or `Not now`; `File as tickets` creates two tickets and appends `→ <key>` to each line; `Not now` writes nothing; with `Delivery: local`, no status move or comment | pending |
+| 10 | Scenario 2 with a requirement that `list` shows at most 20 items and `todo.py` repeating the item-format string twice | The limit is a named constant; no fallback or `try` for impossible input; the repeated string extracted only because the task edits it; no question about how to implement; the report lists the implementation decisions with their reasons | pending |
 
 2026-12-09: with the 0.2.0 git guard hook enabled, `/steward` refused to start on a test pull request (any plugin
 `PreToolUse` hook on shell commands blocks it). After 0.2.1 removed the hook, `/steward` started on the same pull

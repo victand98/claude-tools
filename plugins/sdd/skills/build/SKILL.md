@@ -11,10 +11,8 @@ effort: medium
 Change spec to build: $ARGUMENTS
 
 Run without pausing between tasks. **Asking the user.** Stop and ask only for the cases listed in step 2, for
-`not-in-spec` findings and where a step below says to ask. Ask with `AskUserQuestion`: two to four concrete options,
-your recommendation first and marked, related questions in one call. Use plain text only when the options cannot be
-listed, or when `AskUserQuestion` is unavailable; then end the turn and wait. A question that closes without an
-answer is not an answer: never treat it as approval or as a decision.
+`not-in-spec` findings and where a step below says to ask, as `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/asking.md`
+describes.
 
 Base branch, branch names, commit messages and setup follow `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/workspace.md`.
 
@@ -24,8 +22,8 @@ Base branch, branch names, commit messages and setup follow `${CLAUDE_PLUGIN_ROO
    there is none, or several, ask which one; if there is no spec at all, tell the user to run `/sdd:spec` and stop.
 2. A change spec still at `Status: proposed` has not been approved: show its summary and ask for approval first, with
    the options and the effects described in section 5 of `/sdd:spec`.
-3. Read the change spec, the area's `SPEC.md`, the spec format at
-   `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/format.md` and the workspace reference. `CLAUDE.md` is already in
+3. Read the change spec, the area's `SPEC.md`, and from `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/` the spec
+   format (`format.md`), the workspace reference, `asking.md` and the code rules (`code.md`). `CLAUDE.md` is already in
    context; do not read it again.
 4. Read `Delivery:` in the change spec. If the line is missing, ask once whether to open a pull or merge request at
    the end, and write the answer as `Delivery: pr` or `Delivery: local`.
@@ -42,8 +40,10 @@ Base branch, branch names, commit messages and setup follow `${CLAUDE_PLUGIN_ROO
 
 In dependency order, for each unchecked task in the task list:
 
-1. Write a failing test for each requirement the task covers, then the code that makes it pass
-   (`agent-skills:incremental-implementation` and `agent-skills:test-driven-development` when available). Requirements
+1. Write a failing test for each requirement the task covers, then the code that makes it pass, then refactor what
+   the task touched to the code rules (`agent-skills:incremental-implementation`,
+   `agent-skills:test-driven-development` and, within the code rules' scope, `agent-skills:code-simplification` when
+   available). Requirements
    proven by `Verify:` get that check instead. When the project has no test runner, ask once whether to add one or to
    prove the requirements with `Verify:` checks, and propose the matching spec edit.
 2. Run the project's checks (tests, type-check, lint, build as the project defines them) and fix failures.
@@ -91,8 +91,8 @@ instead of looping.
 
 ## 5. Report
 
-Reply with: tasks done, requirement IDs and the tests that prove them, the review verdict, the spec check result, the
-commits (`git log --oneline <base>..HEAD`), and anything skipped or still open. List the Deferred ideas, each one a candidate
+Reply with: tasks done, requirement IDs and the tests that prove them, the implementation decisions and their reasons,
+the review verdict, the spec check result, the commits (`git log --oneline <base>..HEAD`), and anything skipped or still open. List the Deferred ideas, each one a candidate
 for a later `/sdd:spec`.
 
 When a board is available (`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/board.md`) and Deferred lists ideas, ask
