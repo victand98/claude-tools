@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/victand98/claude-tools/compare/sdd--v0.4.0...sdd--v0.5.0) (2026-12-14)
+
+
+### Features
+
+* **sdd:** recommend model and effort by task difficulty in /sdd:spec ([#18](https://github.com/victand98/claude-tools/issues/18)) ([5d37880](https://github.com/victand98/claude-tools/commit/5d37880478e39d572d14506fa7fb360b3c040db2))
+
 ## [0.4.0](https://github.com/victand98/claude-tools/compare/sdd--v0.3.0...sdd--v0.4.0) (2026-12-10)
 
 
