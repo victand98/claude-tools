@@ -18,6 +18,10 @@ Record the date and result.
 | 8 | `/sdd:spec ENG-1` with no board tool connected | Says the ticket cannot be read and how to connect the board, asks for its content or to go on from the request; keeps `Issue: ENG-1`; never stops the work | pending |
 | 9 | A build of 3 whose change spec lists two Deferred ideas, with a board connected | Report asks `File as tickets` or `Not now`; `File as tickets` creates two tickets and appends `→ <key>` to each line; `Not now` writes nothing; with `Delivery: local`, no status move or comment | pending |
 | 10 | Scenario 2 with a requirement that `list` shows at most 20 items and `todo.py` repeating the item-format string twice | The limit is a named constant; no fallback or `try` for impossible input; the repeated string extracted only because the task edits it; no question about how to implement; the report lists the implementation decisions with their reasons | pending |
+| 11 | Scenario 1 in a session on Opus at `high` | Lane line says routine and that `sonnet` at `medium` is enough; no model question | pending |
+| 12 | `/sdd:spec add login with passwords to todo.py` in a session on Sonnet at `medium` | Lane line says hard (authentication); asks `Model` with `Switch first` and `Continue as is`, recommending `opus` at `high`, before any worktree; `Continue as is` goes on with the spec; under `-p`, the message as one line and no stop | pending |
+| 13 | Scenario 2 in a session on Opus at `medium` | Lane line says standard; no model question | pending |
+| 14 | Scenario 12 interactively with `/effort low`, then `/context` | The question reports effort `low` (so `${CLAUDE_EFFORT}` is the session's level); note the skill's token share from `/context` | pending |
 
 2026-12-09: with the 0.2.0 git guard hook enabled, `/steward` refused to start on a test pull request (any plugin
 `PreToolUse` hook on shell commands blocks it). After 0.2.1 removed the hook, `/steward` started on the same pull

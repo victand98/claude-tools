@@ -3,7 +3,6 @@ name: spec
 description: Starts spec-driven work on any task. Picks a lane by scope (quick, bug, change, initiative), opens a git worktree for it, then writes only the spec that lane needs, a change spec (delta) with requirement IDs against the area's living spec, and asks for one approval that also covers the build, the pull or merge request and CI. Use when the user asks to spec, specify, plan or scope a feature, change or bug fix, to write or retrofit a SPEC.md, or to start work on a ticket or issue (Jira, Linear, ClickUp, GitHub or GitLab issues) with a spec.
 allowed-tools: Read Grep Glob Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *) Bash(git status *) Bash(git log *) Bash(git branch *) Bash(git switch -c *) Bash(git fetch *) Bash(git symbolic-ref *) Bash(git rev-parse *) Bash(git check-ignore *) Bash(git worktree list *) Bash(git add *) Bash(git commit *) Bash(gh auth status *) Bash(gh issue view *) Bash(glab auth status *) Bash(glab issue view *)
 argument-hint: <task, ticket or idea>
-effort: high
 ---
 
 Request:
@@ -52,12 +51,43 @@ is authorized follow [reference/board.md](reference/board.md). Without a board, 
 | change | Adds, changes or removes requirements in one existing area | change spec + plan | one approval, merge |
 | initiative | A new area, or requirements in several areas | interview, index rows, one change spec per area + plans | one approval, merge |
 
-Pick the lane yourself and state it in one line with the reason, before any other work. Size by scope, not by the
+Pick the lane yourself and state it in one line with the reason and the tier from section 2a, before any other
+work. Size by scope, not by the
 number of requirements: a redesign of one page can add many requirements and still be a change. The user only
 corrects the lane. A request that bundles unrelated work becomes several pieces of work, each with its own lane.
 
 For quick and bug, the same line says the work ends with a pull or merge request against the base branch: the request
 itself authorizes it, and the user can say otherwise.
+
+## 2a. Check the model and effort
+
+Rate the work from what section 1 already read, with no extra reads or calls:
+
+- **Hard**: an initiative; or work that touches authentication or authorization, secrets, payments, data migration or
+  deletion, concurrency, a public API or schema other code depends on, or a risk area that `CLAUDE.md` names; or a bug
+  with no reproduction or no known cause; or a change with two or more of: no `SPEC.md` for the area, an open question
+  that would change a requirement, a split into several change specs.
+- **Routine**: quick work, or a bug with a known reproduction and cause, with nothing hard about it.
+- **Standard**: everything else.
+
+Recommend `sonnet` at `medium` for routine, `opus` at `medium` for standard and `opus` at `high` for hard. The
+session's effort is `${CLAUDE_EFFORT}`; take its model from what your context says, or treat it as unknown. Rank
+models haiku < sonnet < opus ≤ fable and efforts low < medium < high < xhigh < max.
+
+When the known model or the effort is below the recommendation, ask before section 3 with `AskUserQuestion` (header
+`Model`):
+
+> This looks like {tier} work: {reasons}. This session runs {model, or "an unknown model"} at `{effort}`; it suits
+> `{recommended model}` at `{recommended effort}`. Switch before I continue?
+
+Options: `Switch first` (recommended), described as "I stop here. Run `/model` and press `s` on {recommended model},
+then `/effort` and press `s` on {recommended effort}, both for this session only, then reply `continue`."; and
+`Continue as is`, described as "I go on with the current model and effort."
+
+On `Switch first`, end the turn with those commands, and at the next message go on with section 3 without checking
+again. On `Continue as is`, a question closed without an answer, or no `AskUserQuestion`, write the message as one
+line and go on: this question never blocks the spec. When the session is above the recommendation, add
+"{recommended model} at {recommended effort} is enough" to the lane line and do not ask.
 
 ## 3. Open the workspace
 

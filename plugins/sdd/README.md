@@ -84,10 +84,17 @@ questions; a question that times out never counts as approval.
 
 | Step | Model | Effort |
 |---|---|---|
-| `spec` | the session's model | `high` for the turn it runs in |
+| `spec` | the session's model | the session's |
 | `build` | `sonnet`, with `opus` as advisor when started from the approval line | `medium` |
 | `pr` | the session's model | the session's |
 | `spec-reviewer` | `sonnet` | `high` |
+
+`spec` rates the task before any other work and recommends a model and effort for it: `sonnet` at `medium` for
+routine work (quick, or a bug with a known cause), `opus` at `high` for hard work (an initiative, a risk area such as
+auth, payments, data migration or a public API, a bug with no known cause, or a change with several open fronts) and
+`opus` at `medium` for the rest. When the session is below the recommendation it asks whether to switch first; a skill
+cannot change the session's model or effort, so you run `/model` and `/effort` yourself. Either answer goes on with the
+spec. List extra risk areas for your project in `CLAUDE.md`.
 
 The flags in the approval line apply to that session only. A skill's `model` and `effort` apply only to the turn it
 runs in, so `/sdd:build` typed in an existing session runs its first turn on Sonnet and later turns on the session's
