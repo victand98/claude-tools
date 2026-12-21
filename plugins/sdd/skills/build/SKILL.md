@@ -4,8 +4,6 @@ description: Builds an approved change spec end to end, task by task with tests 
 allowed-tools: Read Grep Glob Bash(git status *) Bash(git rev-parse *) Bash(git branch *) Bash(git switch -c *) Bash(git log *) Bash(git diff *) Bash(git add *) Bash(git commit *) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py *)
 argument-hint: <change spec path>
 disable-model-invocation: true
-model: sonnet
-effort: medium
 ---
 
 Change spec to build: $ARGUMENTS
@@ -61,8 +59,9 @@ Stop and ask the user when:
   secrets or production). Pushing the branch and opening the pull or merge request through `sdd:pr` is not such a
   step when the spec says `Delivery: pr`: the approval covered it;
 - a test or check still fails after a real debugging attempt (`agent-skills:debugging-and-error-recovery` when
-  available) and a second opinion: the advisor when the session has one, otherwise a subagent on `model: opus` asked
-  for the root cause without editing files.
+  available) and a second opinion: a subagent on `model: opus` at `high` effort, asked for the root cause without
+  editing files. It does not see this conversation, so its brief carries the failing command and its output, the
+  attempts made and their results, the relevant files, the change spec path and the requirement IDs involved.
 
 ## 3. Independent review
 

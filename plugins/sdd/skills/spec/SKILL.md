@@ -164,15 +164,16 @@ are applied and shown again. Once approved:
    With `Delivery: pr`, move it to `started`.
 3. Commit the change specs, any `SPEC.md` retrofit and `spec/README.md`, following the commit conventions.
 4. Give the user the line that starts the build in a new session inside the worktree, so it starts with a clean
-   context, on Sonnet with Opus as advisor, and with the spec as its definition of done:
+   context and with the spec as its definition of done. Use `--model opus --effort high` when section 2a rated the
+   work hard, and `--model sonnet --effort medium` otherwise:
 
    ```
-   cd <worktree path> && claude --model sonnet --advisor opus --effort medium "/sdd:build spec/<area>/changes/<slug>.md"
+   cd <worktree path> && claude --model <model> --effort <effort> "/sdd:build spec/<area>/changes/<slug>.md"
    ```
 
 Add that the flags apply to that session only and that it keeps the user's permission mode: in auto mode the build
 runs to the pull request without permission prompts. `/clear` then `/sdd:build <path>` in this session also works,
-on this session's model.
+on this session's model and effort.
 
 ## Requirements
 
