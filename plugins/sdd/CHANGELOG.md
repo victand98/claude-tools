@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/victand98/claude-tools/compare/sdd--v0.5.0...sdd--v0.6.0) (2026-12-21)
+
+
+### Features
+
+* **sdd:** replace the advisor and pick the build model by difficulty ([#21](https://github.com/victand98/claude-tools/issues/21)) ([80959ce](https://github.com/victand98/claude-tools/commit/80959cec4fcb6ce82626a01edae9cb917d7e0819))
+
 ## [0.5.0](https://github.com/victand98/claude-tools/compare/sdd--v0.4.0...sdd--v0.5.0) (2026-12-14)
 
 
