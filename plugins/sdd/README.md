@@ -43,7 +43,7 @@ connected; see [Boards](#boards).
 4. Paste the line it gives into a terminal to build in a new session inside the worktree:
 
    ```
-   cd .claude/worktrees/142-refunds && claude --model sonnet --advisor opus --effort medium "/sdd:build spec/billing/changes/142-refunds.md"
+   cd .claude/worktrees/142-refunds && claude --model sonnet --effort medium "/sdd:build spec/billing/changes/142-refunds.md"
    ```
 
    It builds task by task with tests first and a commit per task, runs the reviewer, fixes what it finds, folds the
@@ -85,7 +85,8 @@ questions; a question that times out never counts as approval.
 | Step | Model | Effort |
 |---|---|---|
 | `spec` | the session's model | the session's |
-| `build` | `sonnet`, with `opus` as advisor when started from the approval line | `medium` |
+| `build`, from the approval line | `opus` for hard work, `sonnet` for the rest | `high` for hard work, `medium` for the rest |
+| `build`, typed in an existing session | the session's model | the session's |
 | `pr` | the session's model | the session's |
 | `spec-reviewer` | `sonnet` | `high` |
 
@@ -96,10 +97,9 @@ auth, payments, data migration or a public API, a bug with no known cause, or a 
 cannot change the session's model or effort, so you run `/model` and `/effort` yourself. Either answer goes on with the
 spec. List extra risk areas for your project in `CLAUDE.md`.
 
-The flags in the approval line apply to that session only. A skill's `model` and `effort` apply only to the turn it
-runs in, so `/sdd:build` typed in an existing session runs its first turn on Sonnet and later turns on the session's
-model. When a build is stuck after debugging, it asks the advisor or an Opus subagent for the root cause before
-asking you.
+The approval line sets the model and effort from that same rating, and its flags apply to that session only. When a
+build is stuck after debugging, it asks an Opus subagent at `high` effort for the root cause before asking you;
+setting that effort needs Claude Code 2.1.292 or later.
 
 ### Autonomy and permissions
 
