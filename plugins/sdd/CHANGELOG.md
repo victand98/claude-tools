@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/victand98/claude-tools/compare/sdd--v0.6.0...sdd--v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **sdd:** make builds resumable and reviews cheaper ([#26](https://github.com/victand98/claude-tools/issues/26)) ([4ed3f35](https://github.com/victand98/claude-tools/commit/4ed3f359be15d0a89b64c0f47dfa236967070b12))
+
 ## [0.6.0](https://github.com/victand98/claude-tools/compare/sdd--v0.5.0...sdd--v0.6.0) (2026-12-21)
 
 
