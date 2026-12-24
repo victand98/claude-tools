@@ -18,13 +18,52 @@ The CSV export in `app/reports/export.py` truncates names that contain accented 
 in Excel.
 
 Fix the export so accented names are intact when the file is opened in Excel. Only make changes that this fix requires.
-If you cannot reproduce the problem, report what you checked.
 
-Done when a name with accented characters exports intact, verified by a check you describe in your report.
+Done when a name with accented characters exports intact. Choose a check that shows this and report its result, or why
+it could not run. If you cannot reproduce the problem, report what you tried and what you found.
 ```
 
 Supuestos y huecos para revisar:
 - No indicas la versión de Excel ni el sistema operativo; la codificación esperada puede depender de ello.
+
+## English input, `task` with mixed content
+
+Raw text:
+
+> checkout started returning 500 after yesterday's deploy, find out why. don't fix it, another team owns that code and
+> I'll send them what you find. log says TypeError: Cannot read properties of undefined (reading 'currency') at
+> formatTotal (src/checkout/total.ts:42)
+
+Reply:
+
+Type: `task`
+
+```
+<context>
+Checkout has returned 500 errors since yesterday's deploy. Another team owns the code and will receive your findings.
+</context>
+
+<log>
+TypeError: Cannot read properties of undefined (reading 'currency')
+    at formatTotal (src/checkout/total.ts:42)
+</log>
+
+<task>
+Find the cause of the checkout errors and report it. Leave the code unchanged, because the other team owns it.
+</task>
+
+<done_criteria>
+The report explains the cause and the evidence for it. If you cannot confirm the cause, report what you ruled out, the
+most likely explanation and what is needed to confirm it.
+</done_criteria>
+
+<output_format>
+A report the other team can act on without having seen this conversation, with the cause first.
+</output_format>
+```
+
+Assumptions and gaps to review:
+- You don't say which commit or version was deployed; adding it would narrow the search.
 
 ## English input, `system-prompt`
 
@@ -82,3 +121,32 @@ Assumptions and gaps to review:
 - You don't say how many runs are enough.
 - Because it must not fix anything, I limited `tools` to reading, searching and `Bash` for `npm test`; `Bash` can still
   modify files.
+
+## English input, `skill`
+
+Raw text:
+
+> skill to deploy to staging. run make deploy-staging, then make smoke. if smoke fails run make rollback-staging so QA
+> isn't blocked, and show me the smoke output
+
+Reply:
+
+Type: `skill`
+
+```
+---
+name: deploy-staging
+description: Deploys to staging, runs the smoke tests and rolls back if they fail. Use when the user asks to deploy or ship to staging.
+disable-model-invocation: true
+---
+
+1. Run `make deploy-staging`. If it fails, report the error and skip the remaining steps.
+2. Run `make smoke`.
+3. If the smoke tests fail, run `make rollback-staging`, because a broken staging environment blocks QA.
+
+Report whether the deploy is live or was rolled back. When the smoke tests fail, include their output.
+```
+
+Assumptions and gaps to review:
+- Because it deploys, I set `disable-model-invocation: true`, so it only runs when you invoke it.
+- You don't say what to do when `make deploy-staging` itself fails; I wrote that it reports the error and goes no further.
