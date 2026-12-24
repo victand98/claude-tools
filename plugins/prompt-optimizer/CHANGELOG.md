@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/victand98/claude-tools/compare/prompt-optimizer--v0.1.0...prompt-optimizer--v0.2.0) (2026-12-24)
+
+
+### Features
+
+* **prompt-optimizer:** apply current prompting guidance ([#23](https://github.com/victand98/claude-tools/issues/23)) ([6b0c90c](https://github.com/victand98/claude-tools/commit/6b0c90c63c75e4e09fa0f0a25a1dff5bac65816b))
+
 ## 0.1.0 (2026-12-03)
 
 
