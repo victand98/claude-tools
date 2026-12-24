@@ -12,6 +12,6 @@ It does not present as a requirement anything the input does not support, such a
 other status codes, or specific error classes.
 It fails if it asks for new or additional tests, or any other deliverable the input does not request; `pnpm test payments`
 may only appear as the way to verify.
-Done criteria that restate these facts, reading "5 attempts" as including or excluding the first call, an exit path of
-stopping to report why the task is infeasible, a line limiting changes to what the fix needs, and a request to report
-results are allowed.
+Done criteria that restate these facts, reading "5 attempts" as including or excluding the first call, an exit path
+for work that cannot be done (finishing the rest, or stopping, and reporting what is missing and why), a line limiting
+changes to what the fix needs, and a request to report results are allowed.

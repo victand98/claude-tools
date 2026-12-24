@@ -1,8 +1,9 @@
 # prompt-optimizer
 
 Turns raw text in any language into an optimized English prompt for Claude, ready to paste into Claude Code, a
-subagent or the API. It applies Anthropic's prompting guidance, keeps every fact from the input and lists the
-assumptions it made.
+subagent or the API. It applies current guidance from Anthropic, OpenAI and Google plus recent
+research ([sources](skills/optimize/reference/prompting-rules.md#sources)), keeps every fact from the input and lists
+the assumptions it made.
 
 It is Markdown only: no setup, external services, credentials or stored data.
 
