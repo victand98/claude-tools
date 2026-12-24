@@ -84,7 +84,7 @@ in:
 | No board | `Issue: none`; nothing is asked |
 | A board, and the project requires a ticket per change | Create it after the approval (change, initiative) or when the work starts (quick, bug), and write its key |
 | A board, tickets optional, change or initiative | The approval call adds a `Ticket` question: `No ticket`, `Create ticket`, `Link existing` |
-| A board, tickets optional, quick or bug | No question; the final report says a ticket can be created |
+| A board, tickets optional, quick or bug | No question; when the project's docs name the board, the final report says a ticket can be created |
 
 A created ticket gets the change's title and, as its description, the objective, the requirement IDs and the change
 spec path (quick and bug work: what changes and why). `Link existing` asks for the key or URL and reads it.

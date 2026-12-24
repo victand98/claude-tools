@@ -24,11 +24,13 @@ While this skill is active its lanes and gates replace the per-phase gates of ot
 **Asking the user.** Questions and decisions follow [reference/asking.md](reference/asking.md). Code follows
 [reference/code.md](reference/code.md).
 
-**Project conventions.** Base branch, branch names, commit messages, setup and worktrees follow
-[reference/workspace.md](reference/workspace.md), which reads them from the project first.
+**Project conventions.** Base branch, branch names, commit messages, setup, worktrees and how to run checks
+follow [reference/workspace.md](reference/workspace.md), which reads them from the project first.
 
 **Board.** Tickets are optional. Finding the board, reading, creating, moving and commenting on tickets, and when each
-is authorized follow [reference/board.md](reference/board.md). Without a board, skip every step about tickets.
+is authorized follow [reference/board.md](reference/board.md). Read it only when the request names a ticket, when the
+project's docs name a board or require tickets, or on reaching section 5. Without a board, skip every step about
+tickets.
 
 ## 1. Read the project first
 
@@ -39,8 +41,9 @@ is authorized follow [reference/board.md](reference/board.md). Without a board, 
   [reference/format.md](reference/format.md) unless the project sets its own.
 - If the project already uses another spec system (`openspec/`, `.specify/` or `specs/<feature>/spec.md`,
   `.kiro/specs/`), keep its artifacts and conventions; use only the lanes and gates from this skill.
-- Find the area the request touches and its `SPEC.md`, and read the code and tests involved. Learn the project's
-  check commands (tests, build, lint) from `CLAUDE.md`, the README or the build files.
+- Find the area the request touches, its `SPEC.md` and where its code and tests are. Read only enough to pick the lane
+  and rate the work; section 4 reads the rest, because switching models in section 2a processes again everything read
+  before it.
 
 ## 2. Pick the lane
 
@@ -63,10 +66,10 @@ itself authorizes it, and the user can say otherwise.
 
 Rate the work from what section 1 already read, with no extra reads or calls:
 
-- **Hard**: an initiative; or work that touches authentication or authorization, secrets, payments, data migration or
-  deletion, concurrency, a public API or schema other code depends on, or a risk area that `CLAUDE.md` names; or a bug
-  with no reproduction or no known cause; or a change with two or more of: no `SPEC.md` for the area, an open question
-  that would change a requirement, a split into several change specs.
+- **Hard**: an initiative; or work that touches a risk area (authentication or authorization, secrets, payments, data
+  migration or deletion, concurrency, a public API or schema other code depends on, or one that `CLAUDE.md` names); or
+  a bug with no reproduction or no known cause; or a change with two or more of: no `SPEC.md` for the area, an open
+  question that would change a requirement, a split into several change specs.
 - **Routine**: quick work, or a bug with a known reproduction and cause, with nothing hard about it.
 - **Standard**: everything else.
 
@@ -99,6 +102,9 @@ file and needs no worktree.
 
 ## 4. Work the lane
 
+First read the code and tests the request touches, and learn the project's check commands (tests, build, lint) from
+`CLAUDE.md`, the README or the build files. If they show that the lane is wrong, say so in one line and change it.
+
 For quick and bug work with a ticket, move it to `started` when the work starts, as the board reference describes;
 when the project requires a ticket per change and there is none, create it first.
 
@@ -121,8 +127,9 @@ When the fix shows a requirement is missing or wrong, add or correct it in `SPEC
 4. Write the plan: `tasks/plan.md`, starting with the line `Source spec: <change spec path>`, and the task list in
    `tasks/todo.md`. Use `agent-skills:planning-and-task-breakdown` when available. Otherwise: tasks in dependency order,
    each a vertical slice that leaves the system working and fits in one commit, with the requirement IDs it covers, its
-   acceptance criteria and the command that verifies it. If `tasks/` already holds an unfinished plan for other work,
-   ask before replacing it. `tasks/` is working state: commit it only if the project
+   acceptance criteria and the command that verifies it. The build adds a `Review base:` line to the plan and the
+   tests that prove each ID under its task, so it can resume in another session. If `tasks/` already holds an
+   unfinished plan for other work, ask before replacing it. `tasks/` is working state: commit it only if the project
    already does.
 5. If the work would make a change too large to review in one sitting, split it into several change specs that each
    ship on their own, and plan the first.
@@ -164,11 +171,11 @@ are applied and shown again. Once approved:
    With `Delivery: pr`, move it to `started`.
 3. Commit the change specs, any `SPEC.md` retrofit and `spec/README.md`, following the commit conventions.
 4. Give the user the line that starts the build in a new session inside the worktree, so it starts with a clean
-   context and with the spec as its definition of done. Use `--model opus --effort high` when section 2a rated the
-   work hard, and `--model sonnet --effort medium` otherwise:
+   context and with the spec as its definition of done. Use `--effort high` when the change touches a risk
+   area as section 2a lists them, and `--effort medium` otherwise:
 
    ```
-   cd <worktree path> && claude --model <model> --effort <effort> "/sdd:build spec/<area>/changes/<slug>.md"
+   cd <worktree path> && claude --model opus --effort <effort> "/sdd:build spec/<area>/changes/<slug>.md"
    ```
 
 Add that the flags apply to that session only and that it keeps the user's permission mode: in auto mode the build

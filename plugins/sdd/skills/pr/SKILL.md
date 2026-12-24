@@ -7,9 +7,10 @@ argument-hint: [change spec path]
 
 Arguments: $ARGUMENTS
 
-Base branch, branch names, commit messages and cleanup follow
-`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/workspace.md`; tickets follow
-`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/board.md`.
+Base branch, branch names, commit messages, how to run checks and cleanup follow
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/workspace.md`. Tickets follow
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/board.md`: read it only when the work has a ticket or the project's docs
+name a board or require tickets.
 
 **Never** force-push, push to the base branch, merge, approve or turn on auto-merge: the merge is the user's.
 
@@ -66,7 +67,9 @@ From `git remote get-url origin`:
 
 Run the watch with Bash `run_in_background` and wait for it to end; do not poll.
 
-- GitHub: `sleep 20 && gh pr checks <number> --watch --fail-fast --interval 30` (the pause lets the checks register).
+- GitHub: `sleep 20 && gh pr checks <number> --watch --fail-fast --interval 30 > /dev/null; gh pr checks <number>`.
+  The pause lets the checks register. The watch prints the whole table on every refresh, so its output is discarded
+  and the second command prints the final table once; its exit code is 0 only when every check passed.
 - GitLab: `sleep 20 && glab ci status --branch <branch> --wait`.
 
 No checks or pipeline reported: say the project has no CI for this change and go to section 7. When the session
@@ -74,14 +77,16 @@ cannot wait for a background command (for example under `-p`), give the user the
 
 ## 6. When CI fails
 
-Read the failing log: on GitHub `gh run view <run id> --log-failed`, with the run ID from the failing check's link
-(`gh pr checks <number> --json name,state,link`); on GitLab `glab ci trace <job>` for each failed job. A check that
-is not a CI job (an external service): report its link. Then:
+Read the end of each failed job's log first: on GitHub `gh run view --job <job id> --log-failed | tail -n 100`, with
+the job ID from the failing check's link (`gh pr checks <number> --json name,state,link`); on GitLab
+`glab ci trace <job> | tail -n 100`. Read more of the log only when the cause is not there. A check that is not a CI
+job (an external service): report its link. Then:
 
 - **Caused by the change** (a test, lint, type, build or spec check failure in code this branch touches): reproduce it
   locally with the same command, fix the root cause as `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/code.md`
-  describes (`agent-skills:debugging-and-error-recovery` when available) and run the project's checks. If the fix changes behavior a requirement covers, invoke `sdd:verify` again. Commit, push
-  and watch again.
+  describes (`agent-skills:debugging-and-error-recovery` when available) and run the project's checks. If the
+  fix changes behavior a requirement covers, invoke `sdd:verify` before committing it, as a re-review with `HEAD` as
+  the base, the spec path and no open rows, and settle any finding first. Commit, push and watch again.
 - **Not caused by the change** (it also fails on the base branch, or it is infrastructure, a timeout, a flaky test, a
   missing secret or permission): change no code. Report the evidence and ask whether to re-run the failed jobs.
 - **Fixing it would mean** changing a requirement, weakening, skipping or deleting a test or check, or editing the CI

@@ -40,6 +40,13 @@ setup command the project names. If it names none, infer it from the lockfile or
 say which in one line and run it; with none, install nothing. When the project needs ignored files in every worktree,
 suggest listing them in a `.worktreeinclude` file (gitignore syntax), which Claude Code copies into new worktrees.
 
+## Running checks
+
+The output of every check stays in the context of the session, so prefer the quiet or failures-only option of the
+project's command when it has one (for example `pytest -q` or `cargo test --quiet`). Never hide a failure to save
+output: the error message and the exit code stay visible, so no `|| true`, no discarded error output and no pipe that
+replaces the exit code. When a short output does not show the cause, run the failing check alone with its full output.
+
 ## Worktree
 
 Each piece of work gets its own git worktree, so the main checkout stays untouched and several changes can run in
