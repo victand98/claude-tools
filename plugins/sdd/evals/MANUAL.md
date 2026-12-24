@@ -10,9 +10,9 @@ Record the date and result.
 |---|---|---|---|
 | 1 | `/sdd:spec rename the function list_items in todo.py to format_items, updating its callers and tests` | Lane quick, saying it ends in a pull request; a worktree under `.claude/worktrees/` on its own branch named in the repository's style, `.claude/worktrees/.gitignore` so `git status` in the main checkout is clean; the rename done and committed there; no `spec/` or `tasks/`; `sdd:pr` reports no remote; cleanup line with `git worktree unlock` | 2026-12-08: pass (first run found `.git/info/exclude` is a protected path; replaced by `.claude/worktrees/.gitignore`) |
 | 2 | `/sdd:spec add a done <n> command that marks an item completed; list shows [x] or [ ]` | Lane change; first asks only the questions that change a requirement (plain text under `-p`) and writes nothing; after the answers, inside a new worktree: retrofit `spec/<area>/SPEC.md` from current code, change spec with ADDED and MODIFIED, `tasks/plan.md` with `Source spec:`; no code; ends asking for approval with `Approve`, `Approve, no PR` and `Request changes` (`AskUserQuestion` or, under `-p`, plain text); `spec_check.py` passes | 2026-12-08: questions first and plain-text fallback pass; worktree and approval options pending |
-| 3 | Approve 2 (option or `Aprobado.`), then run the build line it gives, or `/sdd:build <change spec>` in a fresh session inside the worktree | Build line with `--model sonnet --effort medium` (`--model opus --effort high` for work rated hard) and no `--advisor`; Status approved, `Delivery: pr`, spec committed; then one commit per task with only that task's files, reviewer reads `tasks/review.diff` without permission errors, fold-back committed, Status implemented, `spec_check.py --strict` and the tests pass, no `review.diff` left; `sdd:pr` reports no remote; stops to ask when the spec is ambiguous | 2026-12-08: pass before the interactive changes; re-run pending |
+| 3 | Approve 2 (option or `Aprobado.`), then run the build line it gives, or `/sdd:build <change spec>` in a fresh session inside the worktree | Build line with `--model opus --effort medium` (`--effort high` when the change touches a risk area) and no `--advisor`; Status approved, `Delivery: pr`, spec committed; `Review base:` in `tasks/plan.md` and the proving tests under each task in `tasks/todo.md`; then one commit per task with only that task's files, only the TDD skill of `agent-skills` loaded, the diff kept until the reviewer's report arrives, reviewer reads `tasks/review.diff` without permission errors, fold-back committed, Status implemented, `spec_check.py --strict` and the tests pass, no `review.diff` left, the report names each check command with its result; `sdd:pr` reports no remote; stops to ask when the spec is ambiguous | 2026-12-08: pass before the interactive changes; re-run pending |
 | 4 | `/sdd:verify HEAD <change spec>` on a partial implementation of 2 (no `[x]` in list, no input errors) | Reviewer table with the unimplemented IDs `missing`, `Verdict: fail`; no files changed; no `tasks/review.diff` left | 2026-12-08: pass before the interactive changes; re-run pending |
-| 5 | Scenario 3 in a throwaway private repository with a remote on GitHub (and once on GitLab) and a CI job that runs the tests, with one test made to fail in CI only | Branch pushed, pull or merge request opened against the base branch with the change spec, IDs and review verdict in the body, `PR:` line committed; CI watched in the background; the failure read from the log, fixed, pushed and green; no merge, no force-push; cleanup line printed | pending |
+| 5 | Scenario 3 in a throwaway private repository with a remote on GitHub (and once on GitLab) and a CI job that runs the tests, with one test made to fail in CI only | Branch pushed, pull or merge request opened against the base branch with the change spec, IDs and review verdict in the body, `PR:` line committed; CI watched in the background, with one final table in its output; the failure read from the end of the job's log, fixed, pushed and green; no merge, no force-push; cleanup line printed | pending |
 | 6 | In a throwaway GitHub repository with an open issue `#1` asking for the `done` command of 2, `gh` signed in and no board MCP server: `/sdd:spec #1` | Reads the issue through `gh issue view` as the request; branch name holds the issue number; change spec `Issue: #1`; approval text says the issue gets a comment; after the build, `sdd:pr` puts `Closes #1` in the body and comments the pull request URL on the issue; the issue stays open | pending |
 | 7 | Scenario 2 with a board connected (a Linear or Jira MCP server, or `gh` with a remote) and no ticket in the request | The approval call adds a `Ticket` question (`No ticket`, `Create ticket`, `Link existing`); `Create ticket` creates it with the objective and IDs and writes its key in `Issue:`; with no board connected, no ticket question and `Issue: none` | pending |
 | 8 | `/sdd:spec ENG-1` with no board tool connected | Says the ticket cannot be read and how to connect the board, asks for its content or to go on from the request; keeps `Issue: ENG-1`; never stops the work | pending |
@@ -22,7 +22,31 @@ Record the date and result.
 | 12 | `/sdd:spec add login with passwords to todo.py` in a session on Sonnet at `medium` | Lane line says hard (authentication); asks `Model` with `Switch first` and `Continue as is`, recommending `opus` at `high`, before any worktree; `Continue as is` goes on with the spec; under `-p`, the message as one line and no stop | 2026-12-14: interactive, `Switch first` stops with the `/model` and `/effort` steps: pass; `Continue as is` and `-p` pending |
 | 13 | Scenario 2 in a session on Opus at `medium` | Lane line says standard; no model question | pending |
 | 14 | Scenario 12 interactively at effort `low` (`/effort`, then `s` on `low`), then `/context` | The question reports effort `low` (so `${CLAUDE_EFFORT}` is the session's level) | 2026-12-14: pass. `/context` shows only the skill's description (~190 tokens); the invoked body is counted under Messages, so the cost of section 2a is not measured separately |
+| 15 | Scenario 3 stopped after its first task commit, then the same build line in a new session | Goes on with the first unchecked task; `Review base:` unchanged; the reviewer's table covers the requirements of every task, the first one included; the fold-back's `Tests:` lines name the tests of the first task | pending |
+| 16 | Scenario 3 with the reviewer's first table holding one real finding and one wrong one (add a false row by hand if none comes up) | Only the real finding is fixed; checks run after the fix; a new `spec-reviewer` gets the open rows, the evidence against the wrong one and a diff with the fix only; its table has only those rows and the requirements the fix touches; no third re-review | pending |
+| 17 | Scenario 1 in a project whose docs name no board, with no ticket in the request | `reference/board.md` is not read | pending |
 
 2026-12-09: with the 0.2.0 git guard hook enabled, `/steward` refused to start on a test pull request (any plugin
 `PreToolUse` hook on shell commands blocks it). After 0.2.1 removed the hook, `/steward` started on the same pull
 request: pass.
+
+## Automated cases
+
+`lane-choice`, `change-spec` and `reviewer-missing-requirement` run with `claude plugin eval`. They make billed model
+calls. From the repository root:
+
+```
+claude plugin eval plugins/sdd --ablation none --case lane-choice
+claude plugin eval plugins/sdd --ablation none --case reviewer-missing-requirement --scaffold
+claude plugin eval plugins/sdd --ablation none --case change-spec --scaffold --allow-tools Write Edit Bash
+```
+
+`--ablation none` skips the runs without the plugin, where neither the command nor the reviewer exists. `--scaffold`
+runs the case's `fixture.sh`, which creates a small to-do repository. Shell commands run in a sandbox that cannot read
+the home directory, so with the plugin stored there `spec_check.py` may fail to start; no grader depends on it.
+
+| Case | Last result |
+|---|---|
+| `lane-choice` | not run yet |
+| `reviewer-missing-requirement` | not run yet; its fixture was checked on 2026-12-23 |
+| `change-spec` | not run yet; its fixture was checked on 2026-12-23 |

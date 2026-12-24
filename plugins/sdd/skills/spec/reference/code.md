@@ -17,6 +17,10 @@ gives. Where the project says nothing, the code and other files a task writes fo
   at system boundaries (user input, external services). Comments say why, only where the code cannot.
 - **Fix the root cause.** Never hide a failure behind a fallback, a broader catch, a retry, a weakened test or code
   written to pass one specific test.
+- **Clear over clever.** Names say what a thing is or does; early returns or a named helper replace deep nesting. A
+  shorter version that is harder to read is not simpler: keep the clearer one.
+- **Refactor without changing behavior.** Same outputs, errors, side effects and order as before, with the existing
+  tests passing unedited.
 - **Leave touched code better.** Bring the code a task already edits up to these rules when the change is small and
   tests cover it. A larger cleanup within those files is its own behavior-preserving commit before the task; anything
   beyond them goes under Deferred.

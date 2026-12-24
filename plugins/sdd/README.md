@@ -43,13 +43,17 @@ connected; see [Boards](#boards).
 4. Paste the line it gives into a terminal to build in a new session inside the worktree:
 
    ```
-   cd .claude/worktrees/142-refunds && claude --model sonnet --effort medium "/sdd:build spec/billing/changes/142-refunds.md"
+   cd .claude/worktrees/142-refunds && claude --model opus --effort medium "/sdd:build spec/billing/changes/142-refunds.md"
    ```
 
    It builds task by task with tests first and a commit per task, runs the reviewer, fixes what it finds, folds the
    change into `SPEC.md`, runs the spec check, opens the pull or merge request, watches CI and fixes failures caused
-   by the change. It stops only for an ambiguous spec, an irreversible step or a failure it cannot fix.
+   by the change. If the session ends halfway, run the same line again: the build resumes from `tasks/` and still
+   reviews the whole change. It stops only for an ambiguous spec, an irreversible step or a failure it cannot fix.
 5. Review and merge the pull request, then run the cleanup line it printed to remove the worktree and branch.
+
+The reviewer checks the whole change once; after fixes, a new reviewer checks only the open findings and the
+requirements whose code the fixes touched, at most twice.
 
 Run `/sdd:verify [base] [spec]` at any time to check a diff against its spec without changing files, and
 `/sdd:pr [spec]` to open the pull or merge request for work built without it.
@@ -85,7 +89,7 @@ questions; a question that times out never counts as approval.
 | Step | Model | Effort |
 |---|---|---|
 | `spec` | the session's model | the session's |
-| `build`, from the approval line | `opus` for hard work, `sonnet` for the rest | `high` for hard work, `medium` for the rest |
+| `build`, from the approval line | `opus` | `high` when the change touches a risk area, `medium` for the rest |
 | `build`, typed in an existing session | the session's model | the session's |
 | `pr` | the session's model | the session's |
 | `spec-reviewer` | `sonnet` | `high` |
@@ -97,7 +101,9 @@ auth, payments, data migration or a public API, a bug with no known cause, or a 
 cannot change the session's model or effort, so you run `/model` and `/effort` yourself. Either answer goes on with the
 spec. List extra risk areas for your project in `CLAUDE.md`.
 
-The approval line sets the model and effort from that same rating, and its flags apply to that session only. When a
+The approval line always builds on `opus`, and raises the effort to `high` only for the risk areas: authentication or
+authorization, secrets, payments, data migration or deletion, concurrency, a public API or schema, and those your
+`CLAUDE.md` names. Its flags apply to that session only; edit them to build on another model. When a
 build is stuck after debugging, it asks an Opus subagent at `high` effort for the root cause before asking you;
 setting that effort needs Claude Code 2.1.292 or later.
 
