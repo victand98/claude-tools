@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/victand98/claude-tools/compare/sdd--v0.7.0...sdd--v0.8.0) (2026-12-28)
+
+
+### Features
+
+* **sdd:** start builds on approval and resolve open points interactively ([#28](https://github.com/victand98/claude-tools/issues/28)) ([b3be328](https://github.com/victand98/claude-tools/commit/b3be3289573cfb9b9156503e5015d242a32d6889))
+
 ## [0.7.0](https://github.com/victand98/claude-tools/compare/sdd--v0.6.0...sdd--v0.7.0) (2026-12-24)
 
 
