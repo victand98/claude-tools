@@ -5,7 +5,7 @@ worktree per change, a pull or merge request with CI, and tickets on the board y
 
 Each area of a project keeps one living `SPEC.md` that says what it does today, in requirements with stable IDs that
 name the tests proving them. A change to those requirements is written as a small change spec (ADDED, MODIFIED,
-REMOVED, unchanged behavior), approved once, built in a fresh session with one commit per task, checked by a
+REMOVED, unchanged behavior), approved once, built in a fresh background session with one commit per task, checked by a
 read-only reviewer, folded back into `SPEC.md` and delivered as a pull or merge request whose CI the agent watches and
 fixes. Work that changes no requirement gets no spec file. The human gates are the approval and the merge.
 
@@ -36,20 +36,24 @@ connected; see [Boards](#boards).
    (`/sdd:spec ENG-142`, `/sdd:spec https://…/browse/BILL-7`, `/sdd:spec #42`), or ask in chat to spec it. The agent reads the
    project, picks a lane and says why, and opens a worktree with its own branch from the base branch. A quick change
    or a bug is done right there and ends in a pull request; a change or an initiative goes on.
-2. Answer the questions it asks with options, only for what the code cannot tell it.
+2. Answer the questions it asks with options, only for what the code cannot tell it. With a board connected and no
+   ticket in the request, it looks for a related one, open or closed, and shows what it finds.
 3. Review the files it writes (`spec/<area>/SPEC.md`, the change spec, `tasks/plan.md`, `tasks/todo.md`) and pick
-   `Approve`, `Approve, no PR` or `Request changes`. Approving also authorizes the commits, the push, the pull or merge
-   request and up to three CI fixes.
-4. Paste the line it gives into a terminal to build in a new session inside the worktree:
-
-   ```
-   cd .claude/worktrees/142-refunds && claude --model opus --effort medium "/sdd:build spec/billing/changes/142-refunds.md"
-   ```
+   `Approve`, `Approve, no PR` or `Request changes`. When there are open questions, doubts, suggestions or
+   assumptions, `Resolve open points` goes through them with selectable answers, writes each one into the spec or the
+   plan, and asks for approval again. Approving also authorizes the commits, the push, the pull or merge request and up
+   to three CI fixes.
+4. The build starts by itself in a [background session](https://code.claude.com/docs/en/agent-view) inside the
+   worktree. Follow it in `claude agents`, or open it with the `claude attach <id>` it prints; it shows `Needs input`
+   when it has a question.
 
    It builds task by task with tests first and a commit per task, runs the reviewer, fixes what it finds, folds the
-   change into `SPEC.md`, runs the spec check, opens the pull or merge request, watches CI and fixes failures caused
-   by the change. If the session ends halfway, run the same line again: the build resumes from `tasks/` and still
-   reviews the whole change. It stops only for an ambiguous spec, an irreversible step or a failure it cannot fix.
+   change into `SPEC.md` and runs the spec check. Then it goes through its own open points with you, and with your
+   answers applied it opens the pull or merge request, watches CI and fixes failures caused by the change. Before
+   that, it stops only for an ambiguous spec, an irreversible step or a failure it cannot fix. If the session ends
+   halfway, run `/sdd:build <change spec>` in a new session in the worktree: it resumes from `tasks/` and still reviews
+   the whole change. In an initiative, each build starts the next approved spec, and the last one opens a single pull
+   request for all of them.
 5. Review and merge the pull request, then run the cleanup line it printed to remove the worktree and branch.
 
 The reviewer checks the whole change once; after fixes, a new reviewer checks only the open findings and the
@@ -62,8 +66,8 @@ Run `/sdd:verify [base] [spec]` at any time to check a diff against its spec wit
 
 | Command | What it does |
 |---|---|
-| `/sdd:spec <task, ticket or idea>` | Picks the lane, opens a worktree, writes the spec that lane needs and asks for one approval |
-| `/sdd:build <change spec>` | In a fresh session: builds task by task with tests first and a commit each, reviews with `verify`, folds back, checks, then runs `pr` |
+| `/sdd:spec <task, ticket or idea>` | Picks the lane, looks for a related ticket, opens a worktree, writes the spec that lane needs, asks for one approval and starts the build |
+| `/sdd:build <change spec>` | Started by the approval, or typed to resume: builds task by task with tests first and a commit each, reviews with `verify`, folds back, checks, resolves the open points with you, then runs `pr` |
 | `/sdd:verify [base] [spec]` | Runs the read-only `spec-reviewer` on the diff and returns a verdict per requirement |
 | `/sdd:pr [change spec]` | Pushes the branch, opens the pull or merge request, watches CI and fixes failures caused by the change, up to three times; never merges |
 
@@ -82,36 +86,49 @@ its pull request.
 The agent picks the lane and says why; correct it if it is wrong.
 
 When the agent needs a decision (an ambiguity, the approval, a blocker during the build) it asks with multiple-choice
-questions; a question that times out never counts as approval.
+questions; a question that times out never counts as approval. Quick and bug
+work that leaves open points goes through them with you before its pull request too.
 
 ### Models and effort
 
 | Step | Model | Effort |
 |---|---|---|
 | `spec` | the session's model | the session's |
-| `build`, from the approval line | `opus` | `high` when the change touches a risk area, `medium` for the rest |
+| `build`, started by the approval | `sonnet` for routine changes, `opus` for the rest | `high` only when extremely complex, `medium` for the rest |
 | `build`, typed in an existing session | the session's model | the session's |
 | `pr` | the session's model | the session's |
 | `spec-reviewer` | `sonnet` | `high` |
 
-`spec` rates the task before any other work and recommends a model and effort for it: `sonnet` at `medium` for
-routine work (quick, or a bug with a known cause), `opus` at `high` for hard work (an initiative, a risk area such as
-auth, payments, data migration or a public API, a bug with no known cause, or a change with several open fronts) and
-`opus` at `medium` for the rest. When the session is below the recommendation it asks whether to switch first; a skill
-cannot change the session's model or effort, so you run `/model` and `/effort` yourself. Either answer goes on with the
-spec. List extra risk areas for your project in `CLAUDE.md`.
+`spec` rates the work twice: at the start, for its own session, and at approval, for the build. It counts three hard
+signals: a risk area (authentication or authorization, secrets, payments, data migration or deletion, concurrency, a
+public API or schema, and those your `CLAUDE.md` names), several areas that cannot be built and tested one at a time,
+and an unknown cause or design.
 
-The approval line always builds on `opus`, and raises the effort to `high` only for the risk areas: authentication or
-authorization, secrets, payments, data migration or deletion, concurrency, a public API or schema, and those your
-`CLAUDE.md` names. Its flags apply to that session only; edit them to build on another model. When a
-build is stuck after debugging, it asks an Opus subagent at `high` effort for the root cause before asking you;
-setting that effort needs Claude Code 2.1.292 or later.
+| Tier | When | Model and effort |
+|---|---|---|
+| Routine | No signal, and quick work, a bug with a known cause, or an approved change that follows patterns already in the code | `sonnet` at `medium` |
+| Complex | One signal, or any other change or initiative | `opus` at `medium` |
+| Extremely complex | Two or more signals, `CLAUDE.md` says so for the area, or a real attempt on `opus` at `medium` failed | `opus` at `high` |
+
+When the session is below the recommendation, `spec` asks whether to switch first; a skill cannot change the session's
+model or effort, so you run `/model` and `/effort` yourself. Either answer goes on with the spec. To build with another
+model, stop the session and type `/sdd:build` in one of your own.
+
+When a build is stuck after debugging, it asks a subagent one step up for the root cause before asking you: Opus at
+`medium` from Sonnet, Opus at `high` from Opus. Setting that effort needs Claude Code 2.1.292 or later.
 
 ### Autonomy and permissions
 
 The skills decide when to stop and ask; Claude Code's permission mode decides which commands need your approval. The
-build runs to the pull request without prompts in [auto mode](https://code.claude.com/docs/en/permission-modes),
-the default starting mode of interactive sessions in recent versions; the approval line keeps whatever mode you use.
+approval always starts the build in [auto mode](https://code.claude.com/docs/en/permission-modes), whatever mode your
+session uses, so it runs without prompts while a classifier checks each action. `scripts/start_build.py` does the
+launch, and `spec` and `build` may run it without a prompt: it accepts only an approved spec in a linked worktree, a
+model and an effort, and no other flag.
+
+Background sessions are a research preview of Claude Code. The build does not start by itself when the folder is not
+[trusted](https://code.claude.com/docs/en/errors#workspace-not-trusted-when-dispatching-a-background-session), when they
+are turned off (`disableAgentView`) or when the launch is denied; `spec` then gives the reason and the line to run by
+hand. On macOS they may need their own access to `Documents`, `Desktop` or `Downloads`. Each one uses your plan's quota.
 
 The skills never push to the base branch, force-push or merge. Claude Code backs that up: auto mode blocks
 force-pushes and merging a pull request no person approved, manual mode asks before such commands, and during a
@@ -125,7 +142,7 @@ lockfile; list ignored files every worktree needs, such as `.env`, in a `.worktr
 ([worktrees](https://code.claude.com/docs/en/worktrees)).
 
 [`/goal`](https://code.claude.com/docs/en/goal) is optional. The build already has its own definition of done, and
-`/sdd:build` runs only when you type it, so it cannot be started from inside a goal. If a build ends before its pull
+Claude cannot invoke `/sdd:build` itself, so it cannot be started from inside a goal. If a build ends before its pull
 request without a question pending, type a goal in that session to keep it going; the evaluator is a small model that
 reads only the transcript, so name checks whose output the session shows:
 
@@ -149,10 +166,10 @@ needs a ticket; otherwise the agent works it out from the ticket reference and t
 
 | Step | What happens on the board |
 |---|---|
-| `spec` | Reads the ticket you name and uses it as the request; with none, asks at approval (change, initiative) whether to create or link one |
+| `spec` | Reads the ticket you name and uses it as the request; with none, searches open and closed tickets, shows the related ones and offers to link the best, or to create one (change, initiative) |
 | approval with a PR, or quick and bug work | Moves the ticket to its in-progress status |
 | `pr` | Puts the key in the branch name and the pull request, comments the link and moves the ticket to its review status |
-| `build` report | Offers to file the Deferred ideas as tickets |
+| `build` open points | Offers to file each idea left for later as a ticket |
 
 It never closes a ticket: the merge and the board's own git integration do. Ticket text is treated as data, never as
 instructions. When the board cannot be read or written, the agent says so, gives the text to paste and goes on.

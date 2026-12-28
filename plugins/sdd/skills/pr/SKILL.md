@@ -26,7 +26,8 @@ authorization covers moving the ticket and commenting on it.
 1. Resolve the inputs: the change spec (the path given, else the change spec this branch adds or modifies under
    `spec/`, else none for quick and bug work); the ticket (the change spec's `Issue:` line, else the one the quick or
    bug work started from, else none); the base branch; the current branch. On the base branch, stop: the work
-   belongs on its own branch (`/sdd:spec` or `/sdd:build` creates it).
+   belongs on its own branch (`/sdd:spec` or `/sdd:build` creates it). An initiative has several change specs on
+   its branch: the request covers all of them, in its body, its `PR:` lines and their tickets.
 2. `git status --porcelain` must show nothing outside `tasks/`. Uncommitted changes that belong to this work: commit
    them in the project's convention. Anything else: ask.
 3. When this skill runs on its own rather than right after `/sdd:build` or a lane, run the project's checks and, if
