@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/victand98/claude-tools/compare/sdd--v0.8.0...sdd--v0.9.0) (2026-12-29)
+
+
+### Features
+
+* **sdd:** say where the conversation continues and define how several changes work ([#30](https://github.com/victand98/claude-tools/issues/30)) ([26c6dd6](https://github.com/victand98/claude-tools/commit/26c6dd6208c260ae5326c66f783fc7856d74a3e5))
+
 ## [0.8.0](https://github.com/victand98/claude-tools/compare/sdd--v0.7.0...sdd--v0.8.0) (2026-12-28)
 
 
