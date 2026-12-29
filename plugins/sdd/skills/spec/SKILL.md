@@ -60,7 +60,9 @@ Without a board, skip every step about tickets.
 Pick the lane yourself and state it in one line with the reason and the tier from section 2a, before any other
 work. Size by scope, not by the
 number of requirements: a redesign of one page can add many requirements and still be a change. The user only
-corrects the lane. A request that bundles unrelated work becomes several pieces of work, each with its own lane.
+corrects the lane. A request that bundles unrelated work becomes several pieces of work, each with its own lane,
+worktree and session. For that, for a change split in parts, for an initiative and for changes open in other worktrees,
+follow [reference/several-changes.md](reference/several-changes.md).
 
 For quick and bug, the same line says the work ends with a pull or merge request against the base branch: the request
 itself authorizes it, and the user can say otherwise.
@@ -146,9 +148,10 @@ once.
    tests that prove each ID under its task, so it can resume in another session. If `tasks/` already holds an
    unfinished plan for other work, ask before replacing it. `tasks/` is working state: commit it only if the project
    already does.
-5. If the work would make a change too large to review in one sitting, split it into several change specs that each
-   ship on their own, and plan the first.
-6. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py"` and fix every error in the files you wrote.
+5. If the work would make a change too large to review in one sitting, split it into parts, one change spec each, and
+   plan all of them, as "Split change" in the several changes reference describes.
+6. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py"` and fix every error in the files you wrote. Handle a
+   warning about a change in another worktree as the several changes reference says.
 7. Do the "Scan before the approval" of the asking reference, then ask for approval (section 5).
 
 **initiative.**
@@ -157,9 +160,9 @@ once.
    when installed), asking as described above.
 2. Add one row per new area to `spec/README.md` with its prefix and dependencies; dependencies point one way.
 3. Write one change spec per area (a new area gets a change spec with only ADDED; its `SPEC.md` is created at
-   fold-back), and a plan per area in build order. Use `tasks/<area>/plan.md` and `tasks/<area>/todo.md` when there
-   is more than one. Run the spec check as in the change lane. All areas share this worktree and its branch and are
-   built in order; if together they are too large for one review, split the initiative.
+   fold-back) and a plan for each, placed and ordered as "Plans and build order" in the several changes reference
+   says. Run the spec check as in the change lane. All areas share this worktree and its branch and are built in
+   order; if together they are too large for one review, split the initiative.
 4. Do the "Scan before the approval" of the asking reference on each change spec, then ask for one approval covering all
    of them.
 
@@ -173,15 +176,18 @@ requirements by ID, the related tickets found or that there were none, the open 
 them, and the tier of the build with its signals, model and effort: rate it again with section 2a, now that the plan
 exists.
 
-Say what approving authorizes: starting the build at once in a background session in auto mode, one commit per task,
-pushing the branch, opening a pull or merge request against the base branch, and up to three fixes for CI failures; the
-merge stays with the user. With a ticket, add that approving with a pull or merge request also moves the ticket to
-`started` now and to `in review` when the request opens, and comments its link; the ticket is never closed.
+Say what approving authorizes: starting the build at once in its own background session in auto mode, where the
+conversation continues, one commit per task, pushing the branch, opening a pull or merge request against the base
+branch, and up to three fixes for CI failures; the merge stays with the user. With several change specs, give their
+build order and say that it is one session each, in a chain, and one pull or merge request. With a ticket, add that
+approving with a pull or merge request also moves the ticket to `started` now and to `in review` when the request
+opens, and comments its link; the ticket is never closed.
 
 Then ask with `AskUserQuestion` (header `Approval`) and end the turn; no code before an approval:
 
 - `Resolve open points`, first and recommended, only when the list has at least one;
-- `Approve`; `Approve, no PR`; `Request changes`.
+- `Approve` and `Approve, no PR`, whose descriptions say that the build starts in its own session and the
+  conversation continues there; `Request changes`.
 
 When a board is available, there is no ticket and the project does not require one, ask in the same call a second
 question (header `Ticket`): the best one or two matches by key and title, `Create ticket`, `No ticket`. An answer to it
@@ -204,8 +210,8 @@ are applied and shown again. Once approved:
    `Delivery: pr`, move it to `started`.
 4. Commit the change specs, any `SPEC.md` retrofit and `spec/README.md`, following the commit conventions.
 5. Start the build of the change spec, or of the first one in build order, without asking again, as
-   [reference/start-build.md](reference/start-build.md) describes. In an initiative each build starts the next one,
-   and the last opens the pull request. From the worktree:
+   [reference/start-build.md](reference/start-build.md) describes. With several change specs each build starts the
+   next one, and the last opens the pull request. From the worktree:
 
    ```
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/start_build.py" spec/<area>/changes/<slug>.md --model <model> --effort <effort>

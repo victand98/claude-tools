@@ -17,8 +17,12 @@ Base branch, branch names, commit messages, setup and how to run checks follow
 
 ## 1. Start
 
-1. Resolve the change spec: the path above, or else the only change spec under `spec/` with `Status: approved`. If
-   there is none, or several, ask which one; if there is no spec at all, tell the user to run `/sdd:spec` and stop.
+Begin by telling the user, in one line, which change spec this session builds and that the conversation about it
+continues here.
+
+1. Resolve the change spec: the path above, or else the change spec under `spec/` with `Status: approved`; with
+   several, the one with the lowest `Build order:` in its plan. If there is none, or several without that line, ask
+   which one; if there is no spec at all, tell the user to run `/sdd:spec` and stop.
 2. A change spec still at `Status: proposed` has not been approved: show its summary and ask for approval first, with
    the options and the effects described in section 5 of `/sdd:spec`. Once approved, build it in this session: do not
    start another.
@@ -27,9 +31,9 @@ Base branch, branch names, commit messages, setup and how to run checks follow
    again.
 4. Read `Delivery:` in the change spec. If the line is missing, ask once whether to open a pull or merge request at
    the end, and write the answer as `Delivery: pr` or `Delivery: local`.
-5. Use `tasks/plan.md` and `tasks/todo.md` (or `tasks/<area>/…`) only when the plan's `Source spec:` line names this
-   change spec. If the plan is missing, write it as `/sdd:spec` describes and ask for approval once; on a mismatch, ask.
-   Follow the plan's `## Decisions`.
+5. Use the plan whose `Source spec:` line names this change spec, and the `todo.md` next to it: `tasks/plan.md`, or
+   `tasks/<area>/<slug>/plan.md` with several change specs. If no plan names it, write one as `/sdd:spec` describes and
+   ask for approval once; ask before replacing a plan of other work. Follow the plan's `## Decisions`.
 6. Check the workspace: `git branch --show-current`. On the base branch, create the change's branch with
    `git switch -c` as the workspace reference names it; the build never commits to the base branch. If the project's
    dependencies are not installed (a first check fails for that reason), run the setup from the workspace reference.
@@ -92,6 +96,8 @@ Run the project's checks after the fixes, commit them, and invoke `sdd:verify` a
 commit the last review covered, with the change spec path, the open rows and the evidence for each row you dispute.
 After two re-reviews that still fail, stop and report the open findings instead of looping.
 
+Note the last verdict in the plan as `Review: <verdict> at <sha>`.
+
 ## 4. Fold back and check
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/format.md` and fold the change into `SPEC.md` as its "Fold-back"
@@ -102,10 +108,10 @@ After two re-reviews that still fail, stop and report the open findings instead 
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py" --strict
    ```
 
-   Errors in other areas that this change did not touch are reported, not fixed. A change spec of the same initiative
-   that is still waiting for its build is expected here: it does not count as a failed check. With `--spec-dir <dir>`
-   the check follows a project that keeps specs elsewhere; it does not apply to other spec systems (OpenSpec, Spec Kit,
-   Kiro).
+   Errors in other areas that this change did not touch are reported, not fixed. Another change spec of this
+   worktree that is still waiting for its build is expected here: it does not count as a failed check. With
+   `--spec-dir <dir>` the check follows a project that keeps specs elsewhere; it does not apply to other spec systems
+   (OpenSpec, Spec Kit, Kiro).
 3. Run the project's checks again only if a file other than the spec files and `tasks/` changed since their last
    passing run, or if they also check Markdown files.
 4. Commit the fold-back (`SPEC.md`, the change spec at `Status: implemented`, `spec/README.md`).
@@ -115,7 +121,8 @@ After two re-reviews that still fail, stop and report the open findings instead 
 Reply with: tasks done, requirement IDs and the tests that prove them, the implementation decisions and their reasons,
 the review verdict, the check commands run and the final result of each, the spec check result, the commits
 (`git log --oneline <review base>..HEAD`), anything skipped or unfinished, and the open points, listed as `asking.md`
-describes: those noted in the plan and the Deferred ideas this build added. Then go on to section 6 in the same turn.
+describes: those noted in the plan and the Deferred ideas this build added. Say that changes to this work are asked for
+in this session. Then go on to section 6 in the same turn.
 
 ## 6. Open points
 
@@ -143,9 +150,9 @@ When the build stopped with open findings or a question without an answer, end h
 waits for it, if any, and how to open the pull request later (`/sdd:pr <change spec>`).
 
 When another change spec of this worktree is at `Status: approved` and has its plan, this build opens no pull request:
-the last one opens a single one for all of them. Start the next in build order, without asking, with the model and
-effort of its plan's `Build:` line. Follow `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/start-build.md`, then end: two
-builds never work in one worktree at once.
+the last one opens a single one for all of them. Start the one with the lowest `Build order:`, without asking, with the
+model and effort of its plan's `Build:` line. Follow `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/start-build.md`,
+whose closing block now points at that next session, then end: two builds never work in one worktree at once.
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/start_build.py" <next change spec> --model <model> --effort <effort>

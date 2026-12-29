@@ -26,12 +26,16 @@ authorization covers moving the ticket and commenting on it.
 1. Resolve the inputs: the change spec (the path given, else the change spec this branch adds or modifies under
    `spec/`, else none for quick and bug work); the ticket (the change spec's `Issue:` line, else the one the quick or
    bug work started from, else none); the base branch; the current branch. On the base branch, stop: the work
-   belongs on its own branch (`/sdd:spec` or `/sdd:build` creates it). An initiative has several change specs on
-   its branch: the request covers all of them, in its body, its `PR:` lines and their tickets.
+   belongs on its own branch (`/sdd:spec` or `/sdd:build` creates it). An initiative or a split change has several
+   change specs on its branch: the request covers all of them, in its body, its `PR:` lines and their tickets. If one
+   of them is not at `Status: implemented`, say so and ask before going on.
 2. `git status --porcelain` must show nothing outside `tasks/`. Uncommitted changes that belong to this work: commit
    them in the project's convention. Anything else: ask.
 3. When this skill runs on its own rather than right after `/sdd:build` or a lane, run the project's checks and, if
    `spec/` exists, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_check.py" --strict`. A failure: report it and stop.
+4. When this branch changes `spec/`, check whether the base branch changed the same areas meanwhile, and bring it in if
+   it did, as "When the base branch changed the spec" in
+   `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/several-changes.md` describes.
 
 ## 3. Find the host
 
@@ -52,9 +56,12 @@ From `git remote get-url origin`:
    board's git integration links it.
 3. Body, written to `tasks/pr-body.md`: the project's template when there is one (`.github/pull_request_template.md`,
    `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/`, `.gitlab/merge_request_templates/`), filled
-   in. With a ticket, its key or URL as the board reference's "Linking" describes. Otherwise: the objective; the lane; the change spec path; ADDED, MODIFIED and REMOVED requirement IDs; the
-   review verdict; the checks run and their results; the Deferred ideas. For quick and bug work: what changed, why,
-   and the checks run.
+   in. With a ticket, its key or URL as the board reference's "Linking" describes. Otherwise: the objective; the lane;
+   the change spec path; ADDED, MODIFIED and REMOVED requirement IDs; the review verdict; the checks run and their
+   results; the Deferred ideas. With several change specs, one section for each in build order,
+   so it can be reviewed part by part: its path, its requirement IDs, its verdict (the `Review:` line of its plan) and
+   its commits (from the `Review base:` of its plan to that of the next). For quick and bug work: what changed, why, and
+   the checks run.
 4. Push the branch: `git push -u origin <branch>`.
 5. Create it:
    - GitHub: `gh pr create --base <base> --head <branch> --title "<title>" --body-file tasks/pr-body.md`
@@ -99,7 +106,7 @@ After three pushed fixes that still fail, stop and report the failing checks wit
 
 Reply with: the pull or merge request URL, the CI result per check, the fixes pushed, the ticket and its status (or
 the comment and status to set by hand when the board could not be written; for quick and bug work with no ticket on a
-board, that one can be created), and anything still open. When
-the work is in a linked worktree, give the cleanup line from the workspace reference, to run after the merge. On
-GitHub, mention that typing `/steward` keeps watching review comments and CI for up to seven days, and that its watch
-can merge in the cases its documentation lists.
+board, that one can be created), and anything still open. Say that changes to the request are asked for in this
+session. When the work is in a linked worktree, give the cleanup line from the workspace reference, to run after the
+merge. On GitHub, mention that typing `/steward` keeps watching review comments and CI for up to seven days, and that
+its watch can merge in the cases its documentation lists.

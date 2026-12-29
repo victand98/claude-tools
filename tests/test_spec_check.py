@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -147,6 +148,95 @@ class SpecCheckTest(unittest.TestCase):
         self.assertEqual(spec_check.main(["--root", str(self.root)]), 0)
         self.write("spec/billing/changes/refunds.md", DELTA.format(status="implemented"))
         self.assertEqual(spec_check.main(["--root", str(self.root)]), 1)
+
+    def test_an_id_in_two_open_changes_of_one_checkout_is_an_error(self):
+        self.write("spec/billing/changes/refunds.md", DELTA.format(status="approved"))
+        self.write("spec/billing/changes/texts.md", "# Change\n\nStatus: proposed\n\n## MODIFIED\n\n- **BILL-002**\n")
+
+        errors = self.run_check().errors
+
+        self.assertEqual(len(errors), 1)
+        self.assertIn("texts.md:7: error: BILL-002 is also in spec/billing/changes/refunds.md", errors[0])
+
+
+class OtherWorktreesTest(unittest.TestCase):
+    """Two worktrees of one repository, each with its own open change in the same area."""
+
+    REFUNDS = "spec/billing/changes/refunds.md"
+    TEXTS = "spec/billing/changes/texts.md"
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        base = Path(temporary.name).resolve()
+        self.here = base / "project"
+        self.other = base / "other tree"
+        self.here.mkdir()
+        self.git("init", "--quiet", "--initial-branch", "main")
+        self.write(self.here, "tests/test_invoice.py", "")
+        self.write(self.here, "spec/billing/SPEC.md", LIVING)
+        self.git("add", ".")
+        self.git(
+            "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+            "commit", "--quiet", "--message", "init",
+        )
+        self.git("worktree", "add", "--quiet", "-b", "other", str(self.other))
+        self.write(self.here, self.REFUNDS, DELTA.format(status="proposed"))
+
+    def git(self, *arguments):
+        subprocess.run(["git", *arguments], cwd=self.here, check=True, capture_output=True)
+
+    def write(self, root, relative, text):
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(textwrap.dedent(text), encoding="utf-8")
+
+    def other_change(self, section, requirement_id, status="approved", path=TEXTS):
+        self.write(self.other, path, f"# Change\n\nStatus: {status}\n\n## {section}\n\n- **{requirement_id}** x\n")
+
+    def warnings(self):
+        report = spec_check.check(self.here, "spec", strict=False)
+        self.assertEqual(report.errors, [])
+        return [warning for warning in report.warnings if "not folded back yet" not in warning]
+
+    def test_an_id_added_in_both_asks_for_another_number(self):
+        for status in ("approved", "implemented"):
+            with self.subTest(status=status):
+                self.other_change("ADDED", "BILL-005", status)
+                [warning] = self.warnings()
+                self.assertIn(f"{self.REFUNDS}:7: warning: BILL-005 is also added by {self.other / self.TEXTS}", warning)
+
+    def test_a_requirement_changed_in_both_is_reported(self):
+        self.other_change("REMOVED", "BILL-002")
+
+        [warning] = self.warnings()
+
+        self.assertIn(f"{self.REFUNDS}:11: warning: BILL-002 is also changed by {self.other / self.TEXTS}", warning)
+
+    def test_another_open_change_of_the_area_is_reported_once(self):
+        self.other_change("ADDED", "BILL-006")
+
+        [warning] = self.warnings()
+
+        self.assertIn(f"{self.other / self.TEXTS} also changes this area", warning)
+
+    def test_a_change_this_checkout_already_has_is_not_reported(self):
+        self.other_change("ADDED", "BILL-005", "implemented", self.REFUNDS)
+
+        self.assertEqual(self.warnings(), [])
+
+    def test_other_areas_and_a_checkout_without_open_changes_are_not_reported(self):
+        self.other_change("ADDED", "BILL-005", path="spec/reports/changes/texts.md")
+        self.assertEqual(self.warnings(), [])
+
+        self.other_change("ADDED", "BILL-005")
+        (self.here / self.REFUNDS).unlink()
+        self.assertEqual(self.warnings(), [])
+
+    def test_a_worktree_deleted_from_disk_is_skipped(self):
+        self.other.rename(self.other.with_name("gone"))
+
+        self.assertEqual(self.warnings(), [])
 
 
 if __name__ == "__main__":
