@@ -44,8 +44,10 @@ connected; see [Boards](#boards).
    plan, and asks for approval again. Approving also authorizes the commits, the push, the pull or merge request and up
    to three CI fixes.
 4. The build starts by itself in a [background session](https://code.claude.com/docs/en/agent-view) inside the
-   worktree. Follow it in `claude agents`, or open it with the `claude attach <id>` it prints; it shows `Needs input`
-   when it has a question.
+   worktree, and **the conversation continues there**: that session asks you its questions, takes your changes and
+   gives you the pull request. The first session ends by naming it (`build-<area>-<slug>`). To open it, press `←` with
+   the prompt empty, pick it and press Enter, or run the `claude attach <id>` it prints. The footer counts the sessions
+   that wait for you. If you close or delete the first session, keep the worktree: the build uses it.
 
    It builds task by task with tests first and a commit per task, runs the reviewer, fixes what it finds, folds the
    change into `SPEC.md` and runs the spec check. Then it goes through its own open points with you, and with your

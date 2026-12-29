@@ -99,7 +99,7 @@ After three pushed fixes that still fail, stop and report the failing checks wit
 
 Reply with: the pull or merge request URL, the CI result per check, the fixes pushed, the ticket and its status (or
 the comment and status to set by hand when the board could not be written; for quick and bug work with no ticket on a
-board, that one can be created), and anything still open. When
-the work is in a linked worktree, give the cleanup line from the workspace reference, to run after the merge. On
-GitHub, mention that typing `/steward` keeps watching review comments and CI for up to seven days, and that its watch
-can merge in the cases its documentation lists.
+board, that one can be created), and anything still open. Say that changes to the request are asked for in this
+session. When the work is in a linked worktree, give the cleanup line from the workspace reference, to run after the
+merge. On GitHub, mention that typing `/steward` keeps watching review comments and CI for up to seven days, and that
+its watch can merge in the cases its documentation lists.

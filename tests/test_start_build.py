@@ -71,8 +71,8 @@ class StartBuildTest(unittest.TestCase):
     def git(self, cwd, *arguments):
         subprocess.run(["git", *arguments], cwd=cwd, check=True, capture_output=True)
 
-    def write_spec(self, root, status):
-        path = root / SPEC
+    def write_spec(self, root, status, spec=SPEC):
+        path = root / spec
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"# Change: billing\n\nStatus: {status}\n\n## ADDED\n", encoding="utf-8")
 
@@ -99,15 +99,16 @@ class StartBuildTest(unittest.TestCase):
     def test_starts_one_background_session_in_auto_mode(self):
         code, output = self.start(model="sonnet")
         self.assertEqual(code, 0, output)
-        self.assertIn("claude attach 9f8fc6d5", output)
+        self.assertIn("continue in: build-billing-refunds\n", output)
+        self.assertIn("open it: claude attach 9f8fc6d5\n", output)
         self.assertNotIn("warning", output)
         [call] = self.launches()
         self.assertEqual(call["cwd"], str(self.worktree))
         self.assertEqual(
             call["arguments"],
             [
-                "--bg", "--name", "refunds", "--permission-mode", "auto", "--model", "sonnet", "--effort", "medium",
-                "--plugin-dir", str(PLUGIN_ROOT), f"/sdd:build {SPEC}",
+                "--bg", "--name", "build-billing-refunds", "--permission-mode", "auto", "--model", "sonnet",
+                "--effort", "medium", "--plugin-dir", str(PLUGIN_ROOT), f"/sdd:build {SPEC}",
             ],
         )
 
@@ -139,15 +140,35 @@ class StartBuildTest(unittest.TestCase):
         self.git(self.worktree, "switch", "--quiet", "main")
         self.assert_not_started(self.start(), "base branch `main`")
 
-    def test_refuses_a_second_build_of_the_same_spec(self):
+    def test_points_at_the_open_build_of_the_same_spec_without_a_way_to_start_another(self):
         self.answers["sessions"] = [
-            {"id": "aaaaaaaa", "name": "refunds", "cwd": str(self.worktree), "state": "working"}
+            {"id": "aaaaaaaa", "name": "build-billing-refunds", "cwd": str(self.worktree), "state": "working"}
         ]
-        self.assert_not_started(self.start(), "claude attach aaaaaaaa")
+        result = self.start()
+        self.assert_not_started(result, "already open: ")
+        self.assertIn("continue in: build-billing-refunds\nopen it: claude attach aaaaaaaa\n", result[1])
+        self.assertNotIn("by hand:", result[1])
+
+    def test_starts_the_same_slug_of_another_area_while_the_first_build_is_open(self):
+        self.answers["sessions"] = [
+            {"id": "aaaaaaaa", "name": "build-billing-refunds", "cwd": str(self.worktree), "state": "working"},
+            {"id": "9f8fc6d5"},
+        ]
+        reports = "spec/reports/changes/refunds.md"
+        self.write_spec(self.worktree, "approved", reports)
+        code, output = self.start(spec=reports)
+        self.assertEqual(code, 0, output)
+        self.assertIn("build-reports-refunds", self.launches()[0]["arguments"])
+
+    def test_names_a_spec_outside_the_usual_layout_after_its_file(self):
+        self.write_spec(self.worktree, "approved", "refunds.md")
+        code, output = self.start(spec="refunds.md")
+        self.assertEqual(code, 0, output)
+        self.assertIn("continue in: build-refunds\n", output)
 
     def test_starts_again_after_the_earlier_build_ended(self):
         self.answers["sessions"] = [
-            {"id": "aaaaaaaa", "name": "refunds", "cwd": str(self.worktree), "state": "stopped"},
+            {"id": "aaaaaaaa", "name": "build-billing-refunds", "cwd": str(self.worktree), "state": "stopped"},
             {"id": "9f8fc6d5"},
         ]
         code, output = self.start()

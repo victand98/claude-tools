@@ -173,15 +173,16 @@ requirements by ID, the related tickets found or that there were none, the open 
 them, and the tier of the build with its signals, model and effort: rate it again with section 2a, now that the plan
 exists.
 
-Say what approving authorizes: starting the build at once in a background session in auto mode, one commit per task,
-pushing the branch, opening a pull or merge request against the base branch, and up to three fixes for CI failures; the
+Say what approving authorizes: starting the build at once in its own background session in auto mode, where the
+conversation continues, one commit per task, pushing the branch, opening a pull or merge request against the base branch, and up to three fixes for CI failures; the
 merge stays with the user. With a ticket, add that approving with a pull or merge request also moves the ticket to
 `started` now and to `in review` when the request opens, and comments its link; the ticket is never closed.
 
 Then ask with `AskUserQuestion` (header `Approval`) and end the turn; no code before an approval:
 
 - `Resolve open points`, first and recommended, only when the list has at least one;
-- `Approve`; `Approve, no PR`; `Request changes`.
+- `Approve` and `Approve, no PR`, whose descriptions say that the build starts in its own session and the
+  conversation continues there; `Request changes`.
 
 When a board is available, there is no ticket and the project does not require one, ask in the same call a second
 question (header `Ticket`): the best one or two matches by key and title, `Create ticket`, `No ticket`. An answer to it

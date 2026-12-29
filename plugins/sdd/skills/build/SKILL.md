@@ -17,6 +17,9 @@ Base branch, branch names, commit messages, setup and how to run checks follow
 
 ## 1. Start
 
+Begin by telling the user, in one line, which change spec this session builds and that the conversation about it
+continues here.
+
 1. Resolve the change spec: the path above, or else the only change spec under `spec/` with `Status: approved`. If
    there is none, or several, ask which one; if there is no spec at all, tell the user to run `/sdd:spec` and stop.
 2. A change spec still at `Status: proposed` has not been approved: show its summary and ask for approval first, with
@@ -115,7 +118,8 @@ After two re-reviews that still fail, stop and report the open findings instead 
 Reply with: tasks done, requirement IDs and the tests that prove them, the implementation decisions and their reasons,
 the review verdict, the check commands run and the final result of each, the spec check result, the commits
 (`git log --oneline <review base>..HEAD`), anything skipped or unfinished, and the open points, listed as `asking.md`
-describes: those noted in the plan and the Deferred ideas this build added. Then go on to section 6 in the same turn.
+describes: those noted in the plan and the Deferred ideas this build added. Say that changes to this work are asked for
+in this session. Then go on to section 6 in the same turn.
 
 ## 6. Open points
 
@@ -144,8 +148,8 @@ waits for it, if any, and how to open the pull request later (`/sdd:pr <change s
 
 When another change spec of this worktree is at `Status: approved` and has its plan, this build opens no pull request:
 the last one opens a single one for all of them. Start the next in build order, without asking, with the model and
-effort of its plan's `Build:` line. Follow `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/start-build.md`, then end: two
-builds never work in one worktree at once.
+effort of its plan's `Build:` line. Follow `${CLAUDE_PLUGIN_ROOT}/skills/spec/reference/start-build.md`, whose closing
+block now points at that next session, then end: two builds never work in one worktree at once.
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/start_build.py" <next change spec> --model <model> --effort <effort>

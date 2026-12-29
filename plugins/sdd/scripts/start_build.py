@@ -4,7 +4,8 @@
 Run it from the worktree that holds the spec. It launches `claude --bg` in auto mode and nothing else: the spec must
 be approved, the checkout must be a linked worktree on its own branch, and no other flag can be passed through.
 
-Exit codes: 0 started, 1 not started (the reason and the command to run by hand are printed), 2 wrong arguments.
+Exit codes: 0 started; 1 not started, with the reason and either the command to run by hand or, when the build is
+already open, the session to continue in; 2 wrong arguments.
 """
 import argparse
 import json
@@ -15,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-from spec_check import parse_delta
+from spec_check import CHANGES_DIR, parse_delta
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_NAME = "sdd"
@@ -33,6 +34,10 @@ LAUNCHED = re.compile(r"^backgrounded\s+\S+\s+(?P<id>[0-9a-f]{6,})\b", re.MULTIL
 
 class NotStarted(Exception):
     """The build was not started; the message says why."""
+
+
+class AlreadyOpen(Exception):
+    """A session for this build is open; the message is its id."""
 
 
 def run(command, cwd, timeout=LAUNCH_TIMEOUT_SECONDS):
@@ -76,6 +81,12 @@ def check_spec(root, spec):
     return path.relative_to(root.resolve())
 
 
+def session_name(spec):
+    """Name the area too: two areas of one worktree can use the same slug."""
+    area = spec.parent.parent.name if spec.parent.name == CHANGES_DIR else ""
+    return "-".join(part for part in ("build", area, spec.stem) if part)
+
+
 def list_sessions(root):
     try:
         result = run(["claude", "agents", "--json", "--all"], root)
@@ -88,7 +99,7 @@ def check_not_running(root, name):
     for session in list_sessions(root):
         same_build = session.get("name") == name and session.get("cwd") == str(root)
         if same_build and session.get("state") not in ENDED_STATES:
-            raise NotStarted(f"a build named {name} is already open here: claude attach {session.get('id')}")
+            raise AlreadyOpen(session.get("id"))
 
 
 def plugin_flags(root):
@@ -132,6 +143,11 @@ def is_listed(root, session_id):
     return False
 
 
+def print_where_to_continue(name, session_id):
+    print(f"continue in: {name}")
+    print(f"open it: claude attach {session_id}")
+
+
 def parse_arguments(argv):
     parser = argparse.ArgumentParser(description="Start the build of an approved change spec in the background.")
     parser.add_argument("spec", help="path of the change spec, relative to the worktree")
@@ -149,15 +165,20 @@ def main(argv=None):
         arguments = session_arguments(spec, options.model, options.effort, plugin_flags(root))
         by_hand = f"cd {shlex.quote(str(root))} && {shlex.join(['claude', *arguments])}"
         check_worktree(root)
-        check_not_running(root, spec.stem)
-        session_id = launch(root, spec.stem, arguments)
+        name = session_name(spec)
+        check_not_running(root, name)
+        session_id = launch(root, name, arguments)
+    except AlreadyOpen as open_session:
+        print(f"already open: {spec.as_posix()} has a build in this worktree")
+        print_where_to_continue(name, open_session)
+        return 1
     except NotStarted as reason:
         print(f"not started: {reason}")
         if by_hand:
             print(f"by hand: {by_hand}")
         return 1
-    print(f"started: {session_id} ({spec.stem}, {options.model} at {options.effort}, auto mode)")
-    print(f"open it: claude attach {session_id}")
+    print(f"started: {session_id} ({options.model} at {options.effort}, auto mode)")
+    print_where_to_continue(name, session_id)
     if not is_listed(root, session_id):
         print(f"warning: `claude agents` does not list it yet; check it with: claude logs {session_id}")
     return 0
