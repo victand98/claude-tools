@@ -113,8 +113,9 @@ project's board ([board.md](board.md)); it is optional and not checked by `spec_
 - EARS patterns: event `WHEN … THE SYSTEM SHALL`, state `WHILE …`, unwanted behavior `IF … THEN …`, optional feature
   `WHERE …`, always-on `THE SYSTEM SHALL …`. For non-code work, name the artifact: `THE runbook SHALL …`,
   `THE pipeline SHALL …`.
-- IDs are `<PREFIX>-NNN`: a short uppercase prefix per area and the next free number. Never reuse or renumber an ID,
-  removed ones included.
+- IDs are `<PREFIX>-NNN`: a short uppercase prefix per area and the next free number, counting the open changes of the
+  other local worktrees. Never reuse or renumber an ID, removed ones included. The one exception is an ID that is not
+  in the base branch yet and clashes with another change ([several-changes.md](several-changes.md)).
 - Each requirement names what proves it: `Tests:` with paths, `Tests: untested`, or `Verify:` with a command or manual
   check. A path may point at one test (`tests/test_x.py::test_y`) or line (`src/x.test.ts#L40`). A test name alone is
   not proof; the test must exercise the behavior.

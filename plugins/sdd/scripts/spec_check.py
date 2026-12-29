@@ -4,6 +4,9 @@
 Living specs: spec/<area>/SPEC.md. Change specs (deltas): spec/<area>/changes/*.md.
 Only the structural markers are parsed (requirement IDs, Tests:/Verify: lines, Status:, ADDED/MODIFIED/REMOVED
 headings), so the prose can be in any language.
+
+Open changes of one area are compared with each other: an ID in two of them is an error in one checkout and a warning
+between the worktrees of a repository, where the other change may never be merged.
 """
 import argparse
 import re
@@ -170,12 +173,76 @@ def check_delta(path, living, living_path, strict, report):
     (report.error if strict else report.warning)(path, status_line, message)
 
 
+def requirement_sections(sections):
+    return {requirement_id: section for section, entries in sections.items() for requirement_id, _ in entries}
+
+
+def check_open_changes(open_changes, root, report):
+    """An ID belongs to one open change: two would overwrite each other at fold-back."""
+    first = {}
+    for path, sections in open_changes:
+        for requirement_id in requirement_sections(sections):
+            first.setdefault(requirement_id, path)
+        for entries in sections.values():
+            for requirement_id, line in entries:
+                if first[requirement_id] != path:
+                    where = first[requirement_id].relative_to(root)
+                    report.error(path, line, f"{requirement_id} is also in {where}: one open change per requirement")
+
+
+def check_other_worktrees(open_changes, other_changes, report):
+    for other_path in other_changes:
+        others = requirement_sections(parse_delta(other_path)[1])
+        clash = False
+        for path, sections in open_changes:
+            for section, entries in sections.items():
+                for requirement_id, line in entries:
+                    if requirement_id not in others:
+                        continue
+                    clash = True
+                    if section == others[requirement_id] == "ADDED":
+                        message = f"{requirement_id} is also added by {other_path}: take another number"
+                    else:
+                        message = f"{requirement_id} is also changed by {other_path}: decide which goes first"
+                    report.warning(path, line, message)
+        if not clash:
+            report.warning(open_changes[0][0], 0, f"{other_path} also changes this area, in other requirements")
+
+
+def git_lines(root, *arguments):
+    try:
+        return subprocess.run(
+            ["git", *arguments], cwd=root, capture_output=True, text=True, check=True
+        ).stdout.splitlines()
+    except (OSError, subprocess.CalledProcessError):
+        return []
+
+
+def other_worktree_roots(root):
+    """The folder that matches root in each other worktree; none outside git."""
+    location = git_lines(root, "rev-parse", "--show-toplevel", "--show-prefix")
+    if not location:
+        return []
+    top = Path(location[0]).resolve()
+    prefix = location[1] if len(location) > 1 else ""
+    listed = git_lines(root, "worktree", "list", "--porcelain")
+    paths = [Path(line.removeprefix("worktree ")).resolve() for line in listed if line.startswith("worktree ")]
+    return [path / prefix for path in paths if path != top]
+
+
+def changes_only_in(other_root, root, area):
+    """Change specs of an area that another worktree has and this checkout does not."""
+    changes = (other_root / area.relative_to(root) / CHANGES_DIR).glob("*.md")
+    return sorted(path for path in changes if not (area / CHANGES_DIR / path.name).exists())
+
+
 def check(root, spec_dir, strict):
     report = Report(root)
     directory = root / spec_dir
     if not directory.is_dir():
         report.error(directory, 0, "spec directory not found")
         return report
+    other_roots = other_worktree_roots(root)
     areas = sorted(path for path in directory.iterdir() if path.is_dir())
     for area in areas:
         living_path = area / LIVING_SPEC
@@ -183,6 +250,12 @@ def check(root, spec_dir, strict):
         deltas = sorted((area / CHANGES_DIR).glob("*.md")) if (area / CHANGES_DIR).is_dir() else []
         for delta in deltas:
             check_delta(delta, living, living_path, strict, report)
+        parsed = [(delta, *parse_delta(delta)) for delta in deltas]
+        open_changes = [(path, sections) for path, status, sections in parsed if status and status[0] != "implemented"]
+        if open_changes:
+            check_open_changes(open_changes, root, report)
+            other_changes = [path for other in other_roots for path in changes_only_in(other, root, area)]
+            check_other_worktrees(open_changes, other_changes, report)
     return report
 
 

@@ -39,7 +39,12 @@ You have nothing to do now. When the build needs you, the footer of this screen 
 Nothing is pending here. If you close or delete this session, keep the worktree: the build uses it.
 ```
 
-`the result` is for `Delivery: local`. Name one session only, and do not offer other ways to follow the build.
+`the result` is for `Delivery: local`. With several change specs:
+
+- add the order after the first line: `1 of 3: billing/refunds → reports/refunds → api/refunds`;
+- for every build but the last, end the `➜` line with "and, when it ends, name the session of the next build".
+
+Name one session only, and do not offer other ways to follow the build.
 
 After the block, in the session that started the build:
 

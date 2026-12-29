@@ -54,8 +54,7 @@ connected; see [Boards](#boards).
    answers applied it opens the pull or merge request, watches CI and fixes failures caused by the change. Before
    that, it stops only for an ambiguous spec, an irreversible step or a failure it cannot fix. If the session ends
    halfway, run `/sdd:build <change spec>` in a new session in the worktree: it resumes from `tasks/` and still reviews
-   the whole change. In an initiative, each build starts the next approved spec, and the last one opens a single pull
-   request for all of them.
+   the whole change.
 5. Review and merge the pull request, then run the cleanup line it printed to remove the worktree and branch.
 
 The reviewer checks the whole change once; after fixes, a new reviewer checks only the open findings and the
@@ -63,6 +62,17 @@ requirements whose code the fixes touched, at most twice.
 
 Run `/sdd:verify [base] [spec]` at any time to check a diff against its spec without changing files, and
 `/sdd:pr [spec]` to open the pull or merge request for work built without it.
+
+### Several changes
+
+| Case | What happens |
+|---|---|
+| A request with unrelated works | The session goes on with the first and gives one `/sdd:spec …` line for each of the others, to run in other sessions, at the same time if you want |
+| An initiative, or a change too large for one review | All its change specs are planned and approved together and built in order, one session each. Each build ends by naming the session of the next, and the last opens a single pull request with one section per spec |
+| Another worktree has an open change in the same area | Different requirements: it tells you and goes on. The same requirement: it asks whether to wait for the other |
+| The base branch changed the spec while you built | Before the pull request it merges the base branch in, renumbers the IDs that clash and runs the checks again. It asks only when both changed the same requirement or the code conflict is not settled by the specs |
+
+Rules: [skills/spec/reference/several-changes.md](skills/spec/reference/several-changes.md).
 
 ## Usage
 
@@ -184,7 +194,7 @@ instructions. When the board cannot be read or written, the agent says so, gives
 spec/README.md                  index of areas
 spec/<area>/SPEC.md             living spec
 spec/<area>/changes/<slug>.md   change spec, Status: proposed → approved → implemented; Delivery: pr or local
-tasks/plan.md, tasks/todo.md    working plan for the change being built
+tasks/plan.md, tasks/todo.md    working plan for the change being built; tasks/<area>/<slug>/ with several changes
 .claude/worktrees/<slug>/       the worktree for one piece of work (ignored by .claude/worktrees/.gitignore)
 ```
 
@@ -196,8 +206,9 @@ it asks: [skills/spec/reference/asking.md](skills/spec/reference/asking.md).
 ### Spec check
 
 `scripts/spec_check.py` checks the spec files without a model: unique IDs never reused, a `Tests:` or `Verify:` line
-on every requirement, test paths that exist, valid `Status:` values, and implemented changes folded back into
-`SPEC.md`. `--strict` also fails on changes not yet implemented, which suits a pull request check. Copy it into a
+on every requirement, test paths that exist, valid `Status:` values, implemented changes folded back into `SPEC.md`,
+and no ID in two open changes of an area. It also warns when an open change in another local worktree touches the same
+area. `--strict` also fails on changes not yet implemented, which suits a pull request check. Copy it into a
 project to run it in CI:
 
 ```
